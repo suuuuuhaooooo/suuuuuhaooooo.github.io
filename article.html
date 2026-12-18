@@ -40,7 +40,7 @@ h1.title{font-family:var(--serif);font-weight:300;font-size:clamp(34px,6vw,58px)
 .body ul,.body ol{padding-left:1.4em}
 .body li+li{margin-top:.4em}
 .body img{max-width:100%;display:block;margin:2em auto}
-.body figure figcaption,.body img + em{display:block;text-align:center;font-size:13px;color:var(--sub);font-style:normal}
+.body figure figcaption,.body img + em,.body img + br + em{display:block;text-align:center;font-size:13px;color:var(--sub);font-style:normal}
 .body hr{border:0;text-align:center;margin:2.4em 0}
 .body hr::before{content:"＊　＊　＊";color:var(--sub);letter-spacing:.4em}
 .body code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:#efede8;padding:.1em .35em}
@@ -76,7 +76,7 @@ h1.title{font-family:var(--serif);font-weight:300;font-size:clamp(34px,6vw,58px)
 <div id="root"><div class="state">翻頁中…</div></div>
 
 <footer class="site"><div class="wrap">
-  <div class="row"><a href="./">首頁</a><a href="articles.html">所有專欄</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a></div>
+  <div class="row"><a href="./">首頁</a><a href="articles.html">所有專欄</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="privacy.html">隱私權說明</a></div>
   © 2026 蘇昊數理 SUHAO MATH &amp; SCIENCE
 </div></footer>
 
@@ -86,6 +86,7 @@ h1.title{font-family:var(--serif);font-weight:300;font-size:clamp(34px,6vw,58px)
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="assets/config.js"></script>
+<script src="assets/analytics.js"></script>
 <script src="assets/logo.js"></script>
 <script src="assets/protect.js"></script>
 <script src="assets/menu.js"></script>
@@ -102,6 +103,7 @@ h1.title{font-family:var(--serif);font-weight:300;font-size:clamp(34px,6vw,58px)
   if (!a) return fail('找不到這篇文章。');
 
   document.title = a.title + '｜蘇昊數理';
+  document.dispatchEvent(new CustomEvent('suhao:article', { detail: { slug: a.slug, title: a.title } }));   // 給流量分析記這篇文章的瀏覽
   const setMeta = (sel, attr, v) => { let m = document.querySelector(sel); if (!m) { m = document.createElement('meta'); m.setAttribute(attr.split('=')[0], attr.split('=')[1]); document.head.appendChild(m); } m.content = v; };
   setMeta('meta[name="description"]', 'name=description', a.excerpt || a.title);
   setMeta('meta[property="og:title"]', 'property=og:title', a.title);
@@ -126,7 +128,7 @@ h1.title{font-family:var(--serif);font-weight:300;font-size:clamp(34px,6vw,58px)
   document.head.appendChild(bc);
 
   const tags = (a.tags || []).map(t => `<a href="articles.html?tag=${encodeURIComponent(t)}">${C.esc(t)}</a>`).join('');
-  const mins = Math.max(1, Math.round((a.body || '').length / 500));
+  const mins = Math.max(1, Math.round((a.body || '').replace(/```[\s\S]*?```/g, '').length / 500));   // 互動實驗的程式碼不算閱讀時間
   root.innerHTML = `<article>
     <div class="meta"><span>${C.date(a.published_at)}</span>${tags}<span>約 ${mins} 分鐘</span><span id="viewsTxt"></span>${a.published ? '' : '<span style="color:#b3261e">草稿（只有你看得到）</span>'}</div>
     <h1 class="title">${C.esc(a.title)}</h1>

@@ -150,7 +150,7 @@ body{background:var(--wall)}
         <span style="width:1px;background:#dcdad3;margin:4px 6px"></span>
         <button data-k="guess" title="先猜卡：讀者想完再看答案">先猜</button><button data-k="note" title="提醒框">注意</button>
         <button data-k="ev" title="證據等級標籤">證據</button><button data-k="lab" title="互動實驗">實驗</button><button data-k="embed" title="嵌入見微理畫／數光島的單元">嵌入</button>
-        <button data-k="tpl" title="插入整篇「時事 × 自然」架構" style="border:1px solid #141414">時事×自然 模板</button>
+        <button data-k="tpl" title="插入整篇「時事 × 自然」架構" style="border:1px solid #141414">時事×自然 模板</button><button data-k="imp" title="直接讀入 .md 檔（含標題、網址代稱、摘要、標籤），不用複製貼上">匯入檔案</button>
         <span class="sp"></span>
         <span class="tabs"><button data-tab="w" class="on">編輯</button><button data-tab="p">預覽</button></span>
       </div>
@@ -168,6 +168,7 @@ body{background:var(--wall)}
   </div>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="mdfile" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
@@ -276,8 +277,36 @@ body{background:var(--wall)}
        ev: () => evPick(),
        lab: () => wrap('\n```lab\n' + LAB + '\n```\n', ''),
        embed: () => wrap('\n```embed\n', '\n```\n', '/science-Illustration/'),
+       imp: () => $('mdfile').click(),
        tpl: () => { if (F.md.value.trim() && !tplArm) { tplArm = 1; say('內文不是空的，再按一次「模板」會插在游標位置。'); setTimeout(() => tplArm = 0, 4000); return; }
                     tplArm = 0; wrap(TPL, ''); if (!F.tags.value) F.tags.value = '時事×自然'; } })[b.dataset.k]();
+  });
+
+  /* ---------- 匯入 .md 檔 ----------
+     手機上複製「已經排版好」的文字，## 標題、- 清單、空行都會消失，所以改成直接讀檔。
+     檔案開頭可以放一段欄位（--- 包起來），會自動填進標題、網址代稱、摘要、標籤：
+     ---
+     title: 文章標題
+     slug: my-article
+     excerpt: 一兩句摘要
+     tags: 時事×自然, 地球科學
+     ---                                                                        */
+  $('mdfile').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    let txt = (await f.text()).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (F.md.value.trim() && !(await sure('內文不是空的，匯入會整個換掉。'))) return;
+    const m = txt.match(/^---\n([\s\S]*?)\n---\n?/), meta = {};
+    if (m) {
+      m[1].split('\n').forEach(l => { const i = l.indexOf(':'); if (i > 0) meta[l.slice(0, i).trim().toLowerCase()] = l.slice(i + 1).trim(); });
+      txt = txt.slice(m[0].length).replace(/^\n+/, '');
+    }
+    if (meta.title) F.title.value = meta.title;
+    if (meta.slug) F.slug.value = meta.slug;
+    if (meta.excerpt) F.ex.value = meta.excerpt;
+    if (meta.tags) F.tags.value = meta.tags;
+    if (meta.cover) F.cover.value = meta.cover;
+    F.md.value = txt; preview(); mark(true);
+    say('已匯入「' + f.name + '」' + (m ? '，欄位也填好了' : '') + '。確認沒問題再按存檔。');
   });
 
   /* ---------- 時事 × 自然 ---------- */
