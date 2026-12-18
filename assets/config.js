@@ -8,8 +8,8 @@ window.SUHAO = {
   OLD: '/-/',                       // 舊版入口網（classroom、profile、schedule…都還在這裡）
   BUCKET: 'article-images',
   // 流量分析（見 assets/analytics.js）：填上 ID 就開始記錄，空著就完全不載入
-  GA_ID: '',                        // Google Analytics 4 評估 ID，例如 'G-AB12CD34EF'
-  CLARITY_ID: '',                   // Microsoft Clarity 專案 ID，例如 'abcd1234ef'
+  GA_ID: 'G-2YVKSNM88V',                        // Google Analytics 4 評估 ID
+  CLARITY_ID: 'zv719nxb32',                   // Microsoft Clarity 專案 ID
   CONSENT: 'notice'                 // 'notice'：先記錄、可拒絕；'optin'：訪客同意後才記錄
 };
 (function () {
