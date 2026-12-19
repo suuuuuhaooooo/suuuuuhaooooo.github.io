@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 env:
-  CHANNEL: ''                   # ← 填你的頻道網址，例如 https://www.youtube.com/@你的頻道
+  CHANNEL: 'https://www.youtube.com/@suuuuuhaooooo'
 
 jobs:
   update:
