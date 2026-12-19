@@ -89,7 +89,7 @@ footer.site a{color:#bdbcb5}
   <header class="head">
     <span class="label">SCREENING ROOM · 放映室</span>
     <h1>放映室</h1>
-    <p>國中理化的課，我一單元一單元錄成影片放在 YouTube。這裡照冊別和單元排好，點一下就在這頁播放；想從頭看，可以到頻道上看完整清單。</p>
+    <p>國中理化的課，我一單元一單元錄成影片放在 YouTube。頻道一有新影片，這裡就會自動出現，也會照冊別和單元排好；點一下就在這頁播放。</p>
     <div class="row" id="topBtns"></div>
   </header>
 
@@ -111,44 +111,59 @@ footer.site a{color:#bdbcb5}
 <script src="/assets/protect.js"></script>
 <script src="/assets/menu.js"></script>
 <script>
-(function () {
-  const D = window.SUHAO_COURSES || { BOOKS: [] }, esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // 從各種 YouTube 網址抓出影片 ID、播放清單 ID
+(async function () {
+  const D = window.SUHAO_COURSES || {}, esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const vid = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m ? m[1] : ''; };
-  const plist = u => { const m = String(u || '').match(/[?&]list=([\w-]+)/); return m ? m[1] : ''; };
+  const box = document.getElementById('books'), top = document.getElementById('topBtns');
 
-  const top = document.getElementById('topBtns');
-  if (D.CHANNEL) top.innerHTML = `<a class="btn light solid" href="${esc(D.CHANNEL)}" target="_blank" rel="noopener">到 YouTube 看全部　→</a><a class="btn light" href="${esc(D.CHANNEL)}?sub_confirmation=1" target="_blank" rel="noopener">訂閱頻道</a>`;
+  // 1) 自動抓到的影片（GitHub 每 6 小時更新一次 assets/videos.json）
+  let feed = { videos: [] };
+  try { const r = await fetch('/assets/videos.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-store' }); if (r.ok) feed = await r.json(); } catch (_) {}
+  // 2) 手動補的舊影片
+  const map = new Map();
+  (feed.videos || []).forEach(v => map.set(v.id, v));
+  (D.EXTRA || []).forEach(v => { const id = vid(v.url); if (id && !map.has(id)) map.set(id, { id, title: v.title || '', published: v.published || '' }); });
+  const all = [...map.values()].sort((a, b) => String(b.published).localeCompare(String(a.published)));
 
-  const box = document.getElementById('books'), all = [];
-  const books = (D.BOOKS || []).filter(b => (b.videos || []).length);
-  if (!books.length) { box.innerHTML = '<p class="empty">片單整理中，很快就會上架。</p>'; return; }
-  box.innerHTML = books.map((b, bi) => {
-    const pl = plist(b.playlist);
-    return `<section class="book">
-      <div class="room-head"><h2>${esc(b.name)}</h2><span class="label">${esc(b.sub || '')} · ${String(b.videos.length).padStart(2, '0')} 支</span></div>
-      ${pl ? `<div class="tools"><a href="https://www.youtube.com/playlist?list=${esc(pl)}" target="_blank" rel="noopener">整冊連續播放　→</a></div>` : ''}
-      <div class="grid">${b.videos.map(v => {
-        const id = vid(v.url); const i = all.push({ ...v, id, book: b.name }) - 1;
-        return id
-          ? `<button class="v" data-i="${i}" type="button"><span class="th" style="background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')"><i class="pl"></i></span><span class="u">${esc(b.name)}　${esc(v.unit)}</span><span class="t">${esc(v.title)}</span></button>`
-          : `<div class="v soon"><span class="th"><span>即將上架</span></span><span class="u">${esc(b.name)}　${esc(v.unit)}</span><span class="t">${esc(v.title)}</span></div>`;
-      }).join('')}</div></section>`;
-  }).join('');
+  const ch = D.CHANNEL || feed.channel_url || '';
+  if (ch) top.innerHTML = `<a class="btn light solid" href="${esc(ch)}" target="_blank" rel="noopener">到 YouTube 看全部　→</a><a class="btn light" href="${esc(ch)}?sub_confirmation=1" target="_blank" rel="noopener">訂閱頻道</a>`;
+  if (!all.length) { box.innerHTML = '<p class="empty">片單整理中，很快就會上架。</p>'; return; }
 
-  // 點了才載入 YouTube 播放器（用 youtube-nocookie，沒播之前不會放 YouTube 的 Cookie，頁面也比較快）
+  // 從標題認出冊別和單元：「國二上」「國三下」……＋「1-3」
+  const BOOKS = ['國一上', '國一下', '國二上', '國二下', '國三上', '國三下'];
+  const info = v => {
+    const t = v.title || '', b = (t.match(/國[一二三][上下]/) || [])[0] || '', u = (t.match(/(\d{1,2})\s*[-－–]\s*(\d{1,2})/) || []);
+    const clean = t.replace(/【[^】]*】|\[[^\]]*\]/g, '').replace(/[｜|].*$/, '').replace(/國[一二三][上下]/, '').replace(/\d{1,2}\s*[-－–]\s*\d{1,2}/, '').trim() || t;
+    return { book: b, unit: u[0] ? `${+u[1]}-${+u[2]}` : '', key: u[0] ? (+u[1]) * 100 + (+u[2]) : 9999, name: clean };
+  };
+  const list = all.map((v, i) => ({ ...v, ...info(v), i }));
+  const card = v => `<button class="v" data-i="${v.i}" type="button"><span class="th" style="background-image:url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')"><i class="pl"></i></span><span class="u">${esc([v.book, v.unit].filter(Boolean).join('　') || (v.published ? v.published.slice(0, 10).replace(/-/g, '.') : '影片'))}</span><span class="t">${esc(v.name)}</span></button>`;
+
+  let html = '';
+  const latest = list.filter(v => !v.short).slice(0, D.LATEST || 6);
+  if (latest.length) html += `<section class="book"><div class="room-head"><h2>最新上架</h2><span class="label">NEW · 自動更新</span></div><div class="grid">${latest.map(card).join('')}</div></section>`;
+  const groups = {};
+  list.forEach(v => { const g = v.book || '其他影片'; (groups[g] = groups[g] || []).push(v); });
+  [...BOOKS, '其他影片'].filter(g => groups[g]).forEach(g => {
+    const vs = groups[g].sort((a, b) => a.key - b.key || String(a.published).localeCompare(String(b.published)));
+    html += `<section class="book"><div class="room-head"><h2>${esc(g)}</h2><span class="label">${String(vs.length).padStart(2, '0')} 支</span></div><div class="grid">${vs.map(card).join('')}</div></section>`;
+  });
+  box.innerHTML = html;
+
+  // 點了才載入 YouTube 播放器（youtube-nocookie：按播放前不放 YouTube 的 Cookie，頁面也比較快）
   const scr = document.getElementById('screen'), now = document.getElementById('now');
   box.addEventListener('click', e => {
     const b = e.target.closest('.v[data-i]'); if (!b) return;
-    const v = all[+b.dataset.i];
+    const v = list[+b.dataset.i];
     scr.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     scr.classList.add('on'); now.classList.add('on');
-    document.getElementById('nowU').textContent = v.book + '　' + v.unit;
-    document.getElementById('nowT').textContent = v.title;
+    document.getElementById('nowU').textContent = [v.book, v.unit].filter(Boolean).join('　');
+    document.getElementById('nowT').textContent = v.name;
     document.getElementById('nowYT').href = 'https://www.youtube.com/watch?v=' + v.id;
-    document.querySelectorAll('.v.playing').forEach(x => x.classList.remove('playing')); b.classList.add('playing');
+    document.querySelectorAll('.v.playing').forEach(x => x.classList.remove('playing'));
+    document.querySelectorAll(`.v[data-i="${v.i}"]`).forEach(x => x.classList.add('playing'));
     scr.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    window.suhaoTrack && suhaoTrack('play_video', { unit: v.unit, title: v.title });
+    window.suhaoTrack && suhaoTrack('play_video', { video: v.id, title: v.title });
   });
 })();
 </script>

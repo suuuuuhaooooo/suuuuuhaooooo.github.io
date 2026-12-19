@@ -1,23 +1,16 @@
-/* 放映室（courses.html）的影片清單。
+/* 放映室（courses.html）的設定。
    ─────────────────────────────────────────────
-   新增一支影片：在對應的單元裡加一行
-     { unit: '1-3', title: '體積與密度', url: 'https://youtu.be/影片ID' },
-   url 貼 YouTube 的分享網址就好（youtu.be/…、youtube.com/watch?v=…、youtube.com/shorts/… 都可以）。
-   url 空著 '' 的話，頁面上會顯示「即將上架」。
+   平常不用改這個檔案：新影片會由 GitHub 每 6 小時自動抓到 assets/videos.json，頁面自己更新。
+   （設定方式見 .github/workflows/youtube.yml 最上面）
 
-   CHANNEL：頻道首頁網址（頁面上「到 YouTube 看全部」會連到這裡）。
-   PLAYLIST（可選）：每一冊如果有建 YouTube 播放清單，貼上播放清單網址，
-   頁面上會多一顆「整冊連續播放」。                                               */
+   影片會依標題自動分到各冊、各單元：標題裡有「國二上」「國三下」這種字、和「1-3」這種單元編號就行，
+   例如「【國二上】1-3 體積與密度」。沒有的就放在「其他影片」。
+
+   EXTRA：自動抓只抓得到最新 15 支。開這個功能之前就上傳的舊影片，想放上來的話貼在這裡（只要貼一次）。  */
 window.SUHAO_COURSES = {
-  CHANNEL: '',   // 例如 'https://www.youtube.com/@你的頻道'
-
-  BOOKS: [
-    {
-      name: '國二上', sub: '第一冊', playlist: '',
-      videos: [
-        { unit: '1-1', title: '進入實驗室', url: '' },
-        { unit: '1-3', title: '體積與密度', url: '' }
-      ]
-    }
+  CHANNEL: '',     // 頻道網址（選填，沒填會用自動抓到的）
+  LATEST: 6,       // 「最新上架」顯示幾支
+  EXTRA: [
+    // { title: '【國二上】1-1 進入實驗室', url: 'https://youtu.be/影片ID' },
   ]
 };
