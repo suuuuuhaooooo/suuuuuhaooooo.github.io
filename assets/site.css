@@ -99,3 +99,6 @@ html.menu-open,html.menu-open body{overflow:hidden}
   .nav .wrap{gap:6px}
   .nav .wrap > .pill{padding:6px 12px;letter-spacing:.18em}
 }
+
+/* 點導覽列跳到某個區塊時，標題不要被上方固定的導覽列蓋住 */
+section[id],header[id]{scroll-margin-top:calc(60px + env(safe-area-inset-top))}

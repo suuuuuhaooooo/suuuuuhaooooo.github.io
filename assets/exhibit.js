@@ -79,7 +79,7 @@ const works = () => window.SUHAO_WORKS || window.SUHAO_WORKS_DEFAULT;
   cv.addEventListener('pointerleave', off); cv.addEventListener('touchend', off);
   if (!touch) hint.textContent = '用游標撥動它';
   new IntersectionObserver(es => visible = es[0].isIntersecting).observe(cv);
-  let rw = 0, rh = 0; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 40 || Math.abs(innerHeight - rh) > 80) { rw = innerWidth; rh = innerHeight; build(); } });
+  let rw = 0, rh = 0; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 40 || Math.abs(innerHeight - rh) > 220) { rw = innerWidth; rh = innerHeight; build(); } });
   rh = innerHeight;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => build());   // 字型載完，文字高度會變
   rw = innerWidth; build(); requestAnimationFrame(frame);

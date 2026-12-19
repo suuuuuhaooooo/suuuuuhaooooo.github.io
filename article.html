@@ -49,6 +49,7 @@ h1.title{font-family:var(--serif);font-weight:300;font-size:clamp(34px,6vw,58px)
 .body table{border-collapse:collapse;width:100%;font-size:15px;font-family:var(--sans)}
 .body th,.body td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left}
 .body .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.body .katex-mathml{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)}   /* 公式的 CSS 萬一沒載到，隱藏的 MathML 也不會把手機版面撐寬 */
 .end{margin-top:70px;padding-top:30px;border-top:1px solid var(--fg);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
 .end .who{display:flex;align-items:center;gap:18px}
 .end .who .logo{flex:none;font-size:18px}
@@ -99,7 +100,7 @@ h1.title{font-family:var(--serif);font-weight:300;font-size:clamp(34px,6vw,58px)
   if (!slug) return fail('找不到這篇文章。');
   let a = null;
   try { if (C.sb) { const r = await C.sb.from('articles').select('*').eq('slug', slug).maybeSingle(); a = r.data; } } catch (_) {}
-  if (!a && C.demo) a = C.DEMO.find(x => x.slug === slug) && Object.assign({ published: true }, C.DEMO.find(x => x.slug === slug));
+  if (!a && C.demo) { const d = (await C.loadDemo()).find(x => x.slug === slug); if (d) a = Object.assign({ published: true }, d); }
   if (!a) return fail('找不到這篇文章。');
 
   document.title = a.title + '｜蘇昊數理';

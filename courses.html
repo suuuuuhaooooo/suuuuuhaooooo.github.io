@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>放映室｜國中理化影音課程｜蘇昊數理</title>
+<meta name="description" content="蘇昊理化的國中理化 YouTube 影音課程，依冊別與單元整理：進入實驗室、體積與密度……每一支都可以直接在這裡看。">
+<link rel="canonical" href="https://suuuuuhaooooo.github.io/courses.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0e0e0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="蘇昊數理">
+<meta property="og:title" content="放映室｜國中理化影音課程">
+<meta property="og:description" content="依冊別與單元整理好的國中理化課程影片。">
+<meta property="og:url" content="https://suuuuuhaooooo.github.io/courses.html">
+<meta property="og:image" content="https://suuuuuhaooooo.github.io/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+body{background:var(--dark);color:#efeee8}
+.nav,.nav.scrolled,.nav.on{color:#efeee8;background:rgba(14,14,14,.86)!important;border-bottom-color:#2c2c2a!important}
+.nav .pill{border-color:#efeee8;color:#efeee8}
+.nav .logo,.nav .logo *{color:#efeee8}
+.burger i{background:#efeee8}
+main{padding:140px 0 80px}
+.head .label{color:#8f8e88}
+.head h1{font-family:var(--serif);font-weight:300;font-size:clamp(40px,8vw,96px);letter-spacing:.08em;line-height:1.1;margin:14px 0 18px}
+.head p{font-family:var(--serif);font-weight:300;font-size:clamp(16px,2vw,19px);line-height:1.9;color:#bdbcb5;max-width:620px}
+.head .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn.light{border-color:#efeee8;color:#efeee8}
+.btn.light.solid{background:#efeee8;color:#0e0e0e}
+
+/* 正在放映 */
+.screen{margin-top:70px;position:relative;aspect-ratio:16/9;background:#000;border:1px solid #2c2c2a;display:none}
+.screen.on{display:block}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.now{display:none;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0 0;font-size:13px;letter-spacing:.08em;color:#bdbcb5}
+.now.on{display:flex}
+.now b{font-family:var(--serif);font-weight:500;font-size:18px;color:#efeee8;letter-spacing:.06em}
+.now a{border-bottom:1px solid currentColor;white-space:nowrap}
+
+/* 冊別 */
+.room-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--fg);padding-bottom:14px}
+.room-head h2{font-family:var(--serif);font-weight:300;letter-spacing:.08em;line-height:1.2;white-space:nowrap}
+@media (max-width:680px){.room-head{flex-direction:column-reverse;align-items:flex-start;gap:6px}}
+.book{margin-top:90px}
+.book .room-head{border-bottom-color:#efeee8}
+.book .room-head h2{font-size:clamp(26px,4.4vw,46px)}
+.book .room-head .label{color:#8f8e88}
+.book .tools{display:flex;justify-content:flex-end;margin-top:14px}
+.book .tools a{font-size:12px;letter-spacing:.16em;color:#bdbcb5;border-bottom:1px solid currentColor}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 26px;margin-top:30px}
+.v{display:block;text-align:left;color:inherit;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.v .th{position:relative;aspect-ratio:16/9;background:#1a1a19 center/cover no-repeat;overflow:hidden}
+.v .th::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18);transition:background .4s}
+.v .pl{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border:1px solid rgba(255,255,255,.85);border-radius:50%;z-index:1;transition:transform .5s cubic-bezier(.16,.8,.2,1)}
+.v .pl::before{content:"";position:absolute;left:21px;top:17px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.v:hover .th::after{background:rgba(0,0,0,0)}
+.v:hover .pl{transform:scale(1.08)}
+.v .u{display:block;margin-top:14px;font-size:11px;letter-spacing:.24em;color:#8f8e88;font-variant-numeric:tabular-nums}
+.v .t{display:block;margin-top:4px;font-family:var(--serif);font-weight:500;font-size:20px;letter-spacing:.06em}
+.v.soon{cursor:default}
+.v.soon .th{display:grid;place-items:center;border:1px dashed #3a3a38;background:none}
+.v.soon .th::after{display:none}
+.v.soon .th span{font-size:12px;letter-spacing:.3em;color:#6f6e69}
+.v.playing .th{outline:1px solid #efeee8;outline-offset:6px}
+.empty{margin-top:70px;font-family:var(--serif);font-size:20px;color:#8f8e88;letter-spacing:.08em}
+@media (max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.grid{grid-template-columns:1fr;gap:28px}.now{flex-direction:column;gap:6px}}
+footer.site{border-top-color:#2c2c2a;color:#8f8e88}
+footer.site a{color:#bdbcb5}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"><div class="wrap">
+  <a class="brand" href="/" aria-label="蘇昊數理 首頁"><span class="logo sm" data-text="蘇昊數理"></span></a>
+  <div class="links">
+    <a href="/#room1"><em>01</em> 作品</a>
+    <a href="/articles.html"><em>02</em> 專欄</a>
+    <a href="/#visit"><em>03</em> 參觀資訊</a>
+    <a href="/#hi"><em>04</em> 聯絡</a>
+  </div>
+  <a class="pill" href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">預約試教</a>
+</div></nav>
+
+<main><div class="wrap">
+  <header class="head">
+    <span class="label">SCREENING ROOM · 放映室</span>
+    <h1>放映室</h1>
+    <p>國中理化的課，我一單元一單元錄成影片放在 YouTube。這裡照冊別和單元排好，點一下就在這頁播放；想從頭看，可以到頻道上看完整清單。</p>
+    <div class="row" id="topBtns"></div>
+  </header>
+
+  <div class="screen" id="screen"></div>
+  <div class="now" id="now"><div><span id="nowU"></span>　<b id="nowT"></b></div><a id="nowYT" target="_blank" rel="noopener">在 YouTube 開啟</a></div>
+
+  <div id="books"></div>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <div class="row"><a href="/">首頁</a><a href="/articles.html">專欄</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="/privacy.html">隱私權說明</a></div>
+  © 2026 蘇昊數理 SUHAO MATH &amp; SCIENCE
+</div></footer>
+
+<script src="/assets/config.js"></script>
+<script src="/assets/analytics.js"></script>
+<script src="/assets/courses.js"></script>
+<script src="/assets/logo.js"></script>
+<script src="/assets/protect.js"></script>
+<script src="/assets/menu.js"></script>
+<script>
+(function () {
+  const D = window.SUHAO_COURSES || { BOOKS: [] }, esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 從各種 YouTube 網址抓出影片 ID、播放清單 ID
+  const vid = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m ? m[1] : ''; };
+  const plist = u => { const m = String(u || '').match(/[?&]list=([\w-]+)/); return m ? m[1] : ''; };
+
+  const top = document.getElementById('topBtns');
+  if (D.CHANNEL) top.innerHTML = `<a class="btn light solid" href="${esc(D.CHANNEL)}" target="_blank" rel="noopener">到 YouTube 看全部　→</a><a class="btn light" href="${esc(D.CHANNEL)}?sub_confirmation=1" target="_blank" rel="noopener">訂閱頻道</a>`;
+
+  const box = document.getElementById('books'), all = [];
+  const books = (D.BOOKS || []).filter(b => (b.videos || []).length);
+  if (!books.length) { box.innerHTML = '<p class="empty">片單整理中，很快就會上架。</p>'; return; }
+  box.innerHTML = books.map((b, bi) => {
+    const pl = plist(b.playlist);
+    return `<section class="book">
+      <div class="room-head"><h2>${esc(b.name)}</h2><span class="label">${esc(b.sub || '')} · ${String(b.videos.length).padStart(2, '0')} 支</span></div>
+      ${pl ? `<div class="tools"><a href="https://www.youtube.com/playlist?list=${esc(pl)}" target="_blank" rel="noopener">整冊連續播放　→</a></div>` : ''}
+      <div class="grid">${b.videos.map(v => {
+        const id = vid(v.url); const i = all.push({ ...v, id, book: b.name }) - 1;
+        return id
+          ? `<button class="v" data-i="${i}" type="button"><span class="th" style="background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')"><i class="pl"></i></span><span class="u">${esc(b.name)}　${esc(v.unit)}</span><span class="t">${esc(v.title)}</span></button>`
+          : `<div class="v soon"><span class="th"><span>即將上架</span></span><span class="u">${esc(b.name)}　${esc(v.unit)}</span><span class="t">${esc(v.title)}</span></div>`;
+      }).join('')}</div></section>`;
+  }).join('');
+
+  // 點了才載入 YouTube 播放器（用 youtube-nocookie，沒播之前不會放 YouTube 的 Cookie，頁面也比較快）
+  const scr = document.getElementById('screen'), now = document.getElementById('now');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.v[data-i]'); if (!b) return;
+    const v = all[+b.dataset.i];
+    scr.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    scr.classList.add('on'); now.classList.add('on');
+    document.getElementById('nowU').textContent = v.book + '　' + v.unit;
+    document.getElementById('nowT').textContent = v.title;
+    document.getElementById('nowYT').href = 'https://www.youtube.com/watch?v=' + v.id;
+    document.querySelectorAll('.v.playing').forEach(x => x.classList.remove('playing')); b.classList.add('playing');
+    scr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.suhaoTrack && suhaoTrack('play_video', { unit: v.unit, title: v.title });
+  });
+})();
+</script>
+</body>
+</html>

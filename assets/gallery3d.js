@@ -13,15 +13,24 @@ const small = Math.min(innerWidth, innerHeight) < 700;
 
 /* ---------- 展品資料 ---------- */
 async function loadWorks() {
-  const C = window.SUHAO, def = window.SUHAO_WORKS_DEFAULT;
-  if (!C || !C.sb) return def;
-  try {
-    const q = C.sb.from('works').select('*').eq('active', true).order('sort');
-    const r = await Promise.race([q, new Promise((_, no) => setTimeout(() => no('timeout'), 2500))]);
-    if (r.error || !r.data || !r.data.length) return def;
-    return r.data.map(w => ({ t: w.title, m: w.medium || '', d: w.description || '', u: w.url || '', b: w.button || '前往',
-      img: w.image_url || '', svg: w.svg || '', w: w.width || 300, h: w.height || 300 }));
-  } catch (_) { return def; }
+  // 先用這台裝置上次存下的展品清單（馬上就有），再去後台拿最新的。
+  // 以前只等 2.5 秒，手機網路慢一點就會退回內建的 6 件作品，後台新加的展品在手機上就看不到。
+  const C = window.SUHAO, def = window.SUHAO_WORKS_DEFAULT, KEY = 'suhao_works_v1';
+  const map = rows => rows.map(w => ({ t: w.title, m: w.medium || '', d: w.description || '', u: w.url || '', b: w.button || '前往',
+    img: w.image_url || '', svg: w.svg || '', w: w.width || 300, h: w.height || 300 }));
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+  if (!C || !C.sb) return cached || def;
+  const fresh = (async () => {
+    const r = await C.sb.from('works').select('*').eq('active', true).order('sort');
+    if (r.error || !r.data || !r.data.length) return null;
+    const W = map(r.data);
+    try { localStorage.setItem(KEY, JSON.stringify(W)); } catch (_) {}
+    return W;
+  })().catch(() => null);
+  if (cached && cached.length) return cached;          // 有存過：先用存的，新的下次進站就會換上
+  const r = await Promise.race([fresh, new Promise(res => setTimeout(() => res('timeout'), 9000))]);
+  return (r && r !== 'timeout') ? r : def;
 }
 const loadImg = src => new Promise(res => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 
@@ -243,7 +252,10 @@ new IntersectionObserver(es => active = es[0].isIntersecting).observe(sec);
 // 作品越多，走廊越長。用「載入時的螢幕高度」換成固定 px，只有寬度改變（轉向）才重算：
 // 手機網址列收合會讓 vh 變動，走廊有 8 個螢幕高，乘上去後下面的區塊就會跳來跳去
 let lenW = 0;
-function setLen() { if (innerWidth === lenW) return; lenW = innerWidth; sec.style.height = Math.round(innerHeight * (1 + (W.length * 115 + 120) / 100)) + 'px'; }
+// 用載入時鎖定的螢幕高度（index.html 的 --vh），網址列收合時不會變
+const VH = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')) * 100) || innerHeight;
+let vh = VH();
+function setLen() { if (innerWidth === lenW) return; lenW = innerWidth; vh = VH(); sec.style.height = Math.round(vh * (1 + (W.length * 115 + 120) / 100)) + 'px'; }
 setLen(); addEventListener('resize', setLen);
 
 const $ = id => document.getElementById(id);
@@ -256,7 +268,7 @@ function frame() {
   requestAnimationFrame(frame);
   if (!active) return;
   const t = clock.getElapsedTime();
-  const r = sec.getBoundingClientRect(), prog = clamp(-r.top / (r.height - innerHeight || 1));
+  const r = sec.getBoundingClientRect(), prog = clamp(-r.top / (r.height - vh || 1));
   const tz = CZ0 + (CZ1 - CZ0) * prog; cz += (tz - cz) * (reduce ? 1 : .08);
   let ty = 0, near = -1, best = 0;
   W.forEach((k, i) => { const z = FIRST - i * GAP, side = i % 2 ? 1 : -1, w = Math.exp(-Math.pow(cz - (z + 2.4), 2) / 3.4);

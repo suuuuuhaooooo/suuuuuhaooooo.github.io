@@ -23,6 +23,7 @@ window.renderArticle = function (el, md) {
              .replace(/MATHINLINE(\d+)END/g, (_, i) => tex(math[i][0], false))
              .replace(/\{(官方|報導|訪談|推估|假設|研究)\}/g, (_, k) => `<span class="ev ev-${{ 官方: 'a', 研究: 'a', 報導: 'b', 訪談: 'c', 推估: 'd', 假設: 'd' }[k]}">${k}</span>`);
   el.innerHTML = html;
+  el.querySelectorAll('img').forEach(im => { im.loading = 'lazy'; im.decoding = 'async'; });
 
   // 先猜卡、注意框
   el.querySelectorAll('blockquote').forEach(bq => {
@@ -65,8 +66,17 @@ window.renderArticle = function (el, md) {
         button:hover{background:#141414;color:#fff}label{display:block;margin:8px 0 2px;font-size:13px;color:#666}canvas,svg{max-width:100%;display:block}
         .out{font:500 20px/1.5 Georgia,serif;margin-top:10px}</style>${code.textContent}
         <script>new ResizeObserver(()=>parent.postMessage({lab:'${id}',h:document.documentElement.scrollHeight},'*')).observe(document.body)<\/script>`;
-      addEventListener('message', e => { if (e.data && e.data.lab === id) f.style.height = Math.min(1400, e.data.h + 4) + 'px'; });
-      f.style.height = '320px';
+      // 實驗載入後才知道真正的高度。以前是「捲到附近才載入」，一載入就從 320px 長高，下面的文字整段往下跳。
+      // 現在一開頁就先載好；高度改變時，如果實驗在畫面上方（讀者已經讀過的地方），就把捲動位置補回來，畫面不會跳。
+      addEventListener('message', e => {
+        if (!(e.data && e.data.lab === id)) return;
+        const nh = Math.min(1400, e.data.h + 4), oh = f.offsetHeight;
+        if (Math.abs(nh - oh) < 2) return;
+        const above = f.getBoundingClientRect().bottom < 0;
+        f.style.height = nh + 'px';
+        if (above && !(window.CSS && CSS.supports('overflow-anchor', 'auto'))) scrollBy(0, nh - oh);   // Chrome 會自己補，Safari 才需要手動補
+      });
+      f.loading = 'eager'; f.style.height = '420px';
       fig.innerHTML = '<figcaption><span>動手試</span><span>拖拉、按按看</span></figcaption>';
     }
     fig.insertBefore(f, fig.firstChild); pre.replaceWith(fig);

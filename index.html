@@ -41,6 +41,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&display=swap" rel="stylesheet">
+<script>
+/* 手機（特別是 Threads、IG、LINE 的內建瀏覽器）往下滑時，網址列會收合，螢幕高度一直變。
+   網頁很多區塊的高度跟螢幕高度有關，高度一變，下面的內容就會整段跳。
+   這裡在載入時量一次螢幕高度存成 --vh，之後只有寬度改變（轉向）才重量，區塊高度就固定不跳了。 */
+(function () {
+  var w = 0, r = document.documentElement;
+  function set() { if (innerWidth === w) return; w = innerWidth; r.style.setProperty('--vh', (innerHeight / 100) + 'px'); }
+  set(); addEventListener('resize', set);
+  addEventListener('orientationchange', function () { w = 0; setTimeout(set, 350); });
+})();
+</script>
 <link rel="stylesheet" href="assets/site.css">
 <style>
 
@@ -89,19 +100,24 @@ html.loading .entry .over{opacity:0}
 @media (prefers-reduced-motion:reduce){.sayhi .w{opacity:1;transform:none}}
 .sayhi{font-family:var(--sans)!important;font-weight:500!important;font-size:clamp(64px,15vw,190px)!important;letter-spacing:-.02em!important;line-height:1!important}
 .exit .thanks{color:var(--sub);margin-top:20px;font-size:15px;letter-spacing:.06em}
-.hi{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--fg);margin-top:56px;text-align:left}
-.hi a{position:relative;padding:18px 18px 22px 0;border-right:1px solid var(--line);transition:background .4s}
-.hi a:last-child{border-right:0}
+.hi{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--fg);margin-top:56px;text-align:left}
+.hi a{position:relative;padding:18px 18px 22px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .4s}
+.hi a:nth-child(3n){border-right:0}
 .hi a:hover{background:var(--wall)}
 .hi b{display:block;font-family:var(--serif);font-weight:500;font-size:19px;letter-spacing:.06em;margin-top:6px}
 .hi .arrow{position:absolute;right:16px;top:18px;font-style:normal}
 .hi .mail b{font-family:var(--sans);font-size:14px;letter-spacing:.02em;word-break:break-all;margin-top:10px}
-@media (max-width:980px){.hi{grid-template-columns:1fr 1fr}.hi .mail{grid-column:1/-1;border-right:0}.hi a{border-right:0}.hi a:nth-child(1),.hi a:nth-child(4){border-right:1px solid var(--line)}.hi a{border-bottom:1px solid var(--line);padding-left:4px}}
+@media (max-width:980px){
+  .hi{grid-template-columns:1fr 1fr}
+  .hi a{border-right:0;padding-left:4px!important}
+  .hi a:nth-child(1),.hi a:nth-child(4){border-right:1px solid var(--line)}
+  .hi .mail,.hi .wide{grid-column:1/-1}
+}
 footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-spacing:.14em;color:var(--fg);margin-bottom:10px}
 .exit{text-align:left!important}
 
 /* ---------- 入口：粒子字標 ---------- */
-.entry{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden}
+.entry{position:relative;height:calc(var(--vh,1vh)*100);min-height:600px;overflow:hidden}
 #dust{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .entry .over{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:calc(84px + env(safe-area-inset-top)) 0 34px}
 .entry .over a{pointer-events:auto}
@@ -117,8 +133,8 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 @media (max-width:680px){.info{grid-template-columns:1fr 1fr;row-gap:12px}.hide-m{display:none}}
 
 /* ---------- 展間 I：3D 展廳 ---------- */
-.gallery{position:relative;height:760vh;background:#efede8}
-.gallery .sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.gallery{position:relative;height:calc(var(--vh,1vh)*760);background:#efede8}
+.gallery .sticky{position:sticky;top:0;height:calc(var(--vh,1vh)*100);overflow:hidden}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
 .hud{position:absolute;inset:0;pointer-events:none}
 .hud .head-wrap{position:absolute;top:calc(80px + env(safe-area-inset-top));left:0;right:0;transition:opacity .8s}
@@ -152,7 +168,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 
 
 /* ---------- 前言 ---------- */
-.prologue{padding:22vh 0 18vh}
+.prologue{padding:calc(var(--vh,1vh)*22) 0 calc(var(--vh,1vh)*18)}
 .prologue .grid{display:grid;grid-template-columns:1fr 2fr;gap:40px}
 .prologue p{font-family:var(--serif);font-weight:300;font-size:clamp(22px,2.6vw,30px);line-height:1.9;letter-spacing:.06em}
 .prologue p + p{margin-top:1.2em}
@@ -165,7 +181,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 @media (max-width:680px){.room-head{flex-direction:column-reverse;align-items:flex-start;gap:6px}}
 
 /* ---------- 展間 III：閱覽室（專欄） ---------- */
-.column{padding:18vh 0 6vh;position:relative}
+.column{padding:calc(var(--vh,1vh)*18) 0 calc(var(--vh,1vh)*6);position:relative}
 .alist{margin-top:10px}
 .arow{position:relative;display:grid;grid-template-columns:130px 1fr auto;gap:24px;align-items:baseline;padding:30px 0;border-bottom:1px solid var(--line);transition:padding .5s cubic-bezier(.16,.8,.2,1)}
 .arow:hover{padding-left:14px}
@@ -186,7 +202,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 }
 
 /* ---------- 展間 II：暗房 ---------- */
-.darkroom{position:relative;background:var(--dark);color:#f1f0ea;height:100vh;height:100svh;min-height:560px;overflow:hidden;cursor:none;touch-action:pan-y}
+.darkroom{position:relative;background:var(--dark);color:#f1f0ea;height:calc(var(--vh,1vh)*100);min-height:560px;overflow:hidden;cursor:none;touch-action:pan-y}
 .darkroom .hint{position:absolute;top:calc(84px + env(safe-area-inset-top));left:0;right:0;color:#6b6b68}
 .darkroom .hint .wrap{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.28em}
 .darkroom .work{position:absolute;inset:0;display:grid;place-items:center;padding:0 28px;
@@ -198,7 +214,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 .darkroom .glow{position:absolute;left:var(--x,50%);top:var(--y,50%);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:1px solid rgba(255,255,255,.5);pointer-events:none;transition:opacity .4s}
 
 /* ---------- 展間 III：參觀資訊 ---------- */
-.visit{padding:18vh 0 14vh;padding:18svh 0 14svh}
+.visit{padding:calc(var(--vh,1vh)*18) 0 calc(var(--vh,1vh)*14)}
 .vtable{margin-top:10px}
 .vrow{display:grid;grid-template-columns:200px 1fr auto;gap:24px;align-items:baseline;border-bottom:1px solid var(--line);padding:26px 0;transition:padding .4s}
 .vrow:hover{padding-left:10px}
@@ -209,7 +225,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 @media (max-width:680px){.vrow{grid-template-columns:1fr auto;gap:6px 14px}.vrow .k{grid-column:1/-1}}
 
 /* ---------- 出口 ---------- */
-.exit{padding:16vh 0 18vh;padding:16svh 0 18svh;text-align:center;border-top:1px solid var(--line);overflow:hidden}
+.exit{padding:calc(var(--vh,1vh)*16) 0 calc(var(--vh,1vh)*18);text-align:center;border-top:1px solid var(--line);overflow:hidden}
 .exit p.label{margin-bottom:24px}
 .exit h2{font-family:var(--serif);font-weight:300;font-size:clamp(28px,7vw,84px);letter-spacing:.08em;line-height:1.3}
 .exit .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:44px}
@@ -358,6 +374,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
       <a class="vrow rv" href="/-/schedule.html"><span class="k">開放時間</span><span class="v">即時排課總表<small>看看目前還有哪些時段</small></span><span class="arrow"></span></a>
       <a class="vrow rv" href="/-/profile.html"><span class="k">策展人</span><span class="v">師資簡介<small>國立金門大學電機工程學系</small></span><span class="arrow"></span></a>
       <a class="vrow rv" href="/-/FAQ.html"><span class="k">須知</span><span class="v">常見問題<small>收費、上課方式、請假補課</small></span><span class="arrow"></span></a>
+      <a class="vrow rv" href="courses.html"><span class="k">放映室</span><span class="v">影音課程<small>YouTube 上的國中理化課，照單元排好</small></span><span class="arrow"></span></a>
       <a class="vrow rv" href="/-/classroom.html"><span class="k">學生專用</span><span class="v">數位雲端教室<small>上課連結、作業與講義</small></span><span class="arrow"></span></a>
       <a class="vrow rv" href="https://myship.7-11.com.tw/general/detail/GM2609106147789" target="_blank" rel="noopener"><span class="k">紀念品店</span><span class="v">蘇昊小舖<small>7-11 賣貨便，紙本附線上電子檔</small></span><span class="arrow"></span></a>
     </div>
@@ -375,7 +392,8 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
       <a href="https://www.threads.com/@suuuuuhaooooo" target="_blank" rel="noopener"><span class="label">日常</span><b>Threads</b><i class="arrow"></i></a>
       <a href="mailto:suuuuuhaooooo@gmail.com" class="mail"><span class="label">寫信給我</span><b>suuuuuhaooooo@gmail.com</b><i class="arrow"></i></a>
       <a href="articles.html"><span class="label">讀一點東西</span><b>專欄</b><i class="arrow"></i></a>
-      <a href="https://suuuuuhaooooo.bobaboba.me/" target="_blank" rel="noopener"><span class="label">喜歡這些作品</span><b>請作者喝杯咖啡</b><i class="arrow"></i></a>
+      <a href="courses.html"><span class="label">看一點課程</span><b>YouTube</b><i class="arrow"></i></a>
+      <a href="https://suuuuuhaooooo.bobaboba.me/" target="_blank" rel="noopener" class="wide"><span class="label">喜歡這些作品</span><b>請作者喝杯咖啡</b><i class="arrow"></i></a>
     </div>
   </div>
 </section>
@@ -384,7 +402,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
   <div class="wrap">
     <div class="row">
       <a href="articles.html">專欄</a><a href="/-/profile.html">師資簡介</a><a href="/-/schedule.html">排課總表</a><a href="/-/FAQ.html">常見問題</a>
-      <a href="/-/classroom.html">雲端教室</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="privacy.html">隱私權說明</a><a href="/-/">舊版入口網</a>
+      <a href="courses.html">影音課程</a><a href="/-/classroom.html">雲端教室</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="privacy.html">隱私權說明</a><a href="/-/">舊版入口網</a>
     </div>
     <span class="still">這個展，還在佈展中。</span>© 2026 蘇昊數理 SUHAO MATH &amp; SCIENCE
   </div>
