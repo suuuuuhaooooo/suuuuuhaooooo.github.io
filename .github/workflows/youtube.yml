@@ -1,0 +1,28 @@
+# 每 6 小時自動檢查 YouTube 頻道有沒有新影片，有的話更新 assets/videos.json，
+# 放映室（courses.html）就會自動出現新影片，不用改程式。
+name: 更新 YouTube 最新影片
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'     # 每 6 小時一次
+  workflow_dispatch:            # 也可以到 Actions 頁面手動按「Run workflow」
+
+permissions:
+  contents: write
+
+env:
+  CHANNEL: ''                   # ← 填你的頻道網址，例如 https://www.youtube.com/@你的頻道
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 抓頻道最新影片
+        run: python3 .github/scripts/youtube.py
+      - name: 有新影片才存檔
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add assets/videos.json
+          git diff --cached --quiet || (git commit -m "更新 YouTube 最新影片" && git push)
