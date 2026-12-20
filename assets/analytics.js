@@ -111,7 +111,7 @@ html.menu-open .ck{display:none}`;
     el.className = 'ck'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Cookie 說明');
     el.innerHTML = mode === 'optin'
       ? '<p>可以讓我用 Cookie 記錄大家怎麼逛這個網站嗎？例如哪篇文章最多人看、讀到哪裡。不會用來辨識你是誰。</p><div class="r"><button class="y">好</button><button class="n">不要</button><a href="/privacy.html">隱私權說明</a></div>'
-      : '<p>這個網站用 Cookie 記錄大家怎麼逛，例如哪篇文章最多人看、讀到哪裡，用來把內容做得更好。不會用來辨識你是誰。</p><div class="r"><button class="y">知道了</button><button class="n">不要記錄</button><a href="/privacy.html">隱私權說明</a></div>';
+      : '<p>這個網站用 Cookie 記錄大家怎麼逛（例如哪篇文章最多人看），用來把內容做得更好；網站上的 Google 廣告也會用到 Cookie。</p><div class="r"><button class="y">知道了</button><button class="n">不要記錄</button><a href="/privacy.html">隱私權說明</a></div>';
     document.body.appendChild(el);
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
     const close = () => { el.classList.remove('in'); setTimeout(() => el.remove(), 600); };
