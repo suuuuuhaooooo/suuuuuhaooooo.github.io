@@ -16,7 +16,8 @@ const works = () => window.SUHAO_WORKS || window.SUHAO_WORKS_DEFAULT;
 (function dust() {
   const cv = document.getElementById('dust'); if (!cv) return;
   const ctx = cv.getContext('2d'), hint = document.getElementById('dhint2');
-  let W, H, dpr, P = [], ptr = { x: -9e3, y: -9e3 }, visible = true, touched = false;
+  let W, H, dpr, P = [], ptr = { x: -9e3, y: -9e3 }, visible = true, touched = false, G = 3, awake = 0, lastSp = -1, tk = 0;
+  const root = document.documentElement;
   const LAYERS = [1, .5, .22];                      // 本體、殘影 2、殘影 1
   function build() {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -39,7 +40,7 @@ const works = () => window.SUHAO_WORKS || window.SUHAO_WORKS_DEFAULT;
         o.translate(cx, y0 + dy); o.scale(.78, 1); o.fillStyle = `rgba(0,0,0,${a})`; o.fillText(c, 0, 0); o.restore(); };
       draw(-fs * .82, .3, fs * .45); draw(-fs * .42, .6, fs * .45); draw(0, 1, 0);
     });
-    const data = o.getImageData(0, 0, oc.width, oc.height).data, gap = W < 500 ? 2 : 3;
+    const data = o.getImageData(0, 0, oc.width, oc.height).data, lite = document.documentElement.classList.contains('lite'), gap = W < 500 ? (lite ? 3 : 2) : (lite ? 4 : 3); G = gap; awake = 0;
     const ox = (W - oc.width) / 2, oy = (topY + botY) / 2 - fs * 1.14, old = P; P = [];
     hint.style.top = Math.round(oy + fs * 2.05 + 14) + 'px';   // 提示字放在字標正下方
     for (let y = 0; y < oc.height; y += gap) for (let x = 0; x < oc.width; x += gap) {
@@ -51,20 +52,24 @@ const works = () => window.SUHAO_WORKS || window.SUHAO_WORKS_DEFAULT;
     }
   }
   function frame(t) {
-    requestAnimationFrame(frame); if (!visible) return;
-    const sp = clamp(scrollY / (innerHeight * .9)), R = W < 500 ? 60 : 90;
+    requestAnimationFrame(frame); if (!visible || !root.classList.contains('ready')) return;      // 開場動畫蓋著的時候不用算
+    const sp = clamp(scrollY / (innerHeight * .9)), R = W < 500 ? 60 : 90, lite = root.classList.contains('lite');
+    // 沒人碰、也沒在捲的時候：一般電腦每秒 30 格，老電腦排好就休息
+    if (sp !== lastSp || ptr.x > -9e3) awake = 0; else awake++; lastSp = sp;
+    if (sp >= 1 && awake > 2) return;
+    if (awake > 150 && (lite || (tk ^= 1))) return;
+    const wob = lite ? 0 : 1.2;
     ctx.clearRect(0, 0, W, H);
     const paths = [new Path2D(), new Path2D(), new Path2D()];
     for (const p of P) {
       // 捲動時：字標像塵埃一樣往上飄散
-      const gx = p.tx + p.dx * sp * H * .7 * p.s + Math.sin(t / 900 + p.tx) * 1.2;
-      const gy = p.ty + p.dy * sp * H * .7 * p.s + Math.cos(t / 1100 + p.ty) * 1.2;
-      if (document.documentElement.classList.contains('ready')) { p.vx += (gx - p.x) * .045; p.vy += (gy - p.y) * .045; }
-      else { p.vx += Math.sin(t / 700 + p.ty) * .05; p.vy += Math.cos(t / 800 + p.tx) * .05 - .01; }
+      const gx = p.tx + p.dx * sp * H * .7 * p.s + Math.sin(t / 900 + p.tx) * wob;
+      const gy = p.ty + p.dy * sp * H * .7 * p.s + Math.cos(t / 1100 + p.ty) * wob;
+      p.vx += (gx - p.x) * .045; p.vy += (gy - p.y) * .045;
       const ddx = p.x - ptr.x, ddy = p.y - ptr.y, d2 = ddx * ddx + ddy * ddy;
       if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 9; p.vx += ddx / d * f; p.vy += ddy / d * f; }
       p.vx *= .82; p.vy *= .82; p.x += p.vx; p.y += p.vy;
-      const sz = W < 500 ? 1.1 + p.r * .5 : 1.5 + p.r * .8;
+      const sz = W < 500 ? (1.1 + p.r * .5) * G / 2 : (1.5 + p.r * .8) * G / 3;
       paths[p.L].rect(p.x, p.y, sz, sz);
     }
     const fade = 1 - sp;
@@ -110,19 +115,26 @@ window.SUHAO_openSheet = openSheet;   // 3D 展廳（gallery3d.js）點作品時
 (function darkroom() {
   const dark = document.getElementById('dark'); if (!dark) return;
   const glow = document.getElementById('dglow');
-  let lx = .5, ly = .5, tx = null, ty = null, on = false; const t0 = performance.now();
+  let lx = .5, ly = .5, tx = null, ty = null, on = false, tk = 0, vw = 0, vhh = 0; const t0 = performance.now();
+  // 一張中間透明、四周全黑的圖蓋在牆上，照亮哪裡就移到哪裡；比每一格重算遮罩省很多，看起來一樣
+  const veil = document.createElement('canvas'); veil.className = 'veil'; veil.width = veil.height = 512; veil.style.zIndex = 0;
+  function fit() {
+    vw = dark.clientWidth; vhh = dark.clientHeight; const S = 2.1 * Math.max(vw, vhh), r = Math.max(90, vw * .12) / S * 512, g = veil.getContext('2d'), c = [14, 14, 14];
+    veil.style.width = veil.style.height = S + 'px'; veil.style.margin = `${-S / 2}px 0 0 ${-S / 2}px`; g.clearRect(0, 0, 512, 512);
+    const gr = g.createRadialGradient(256, 256, 0, 256, 256, r * 2.2); gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(1 / 2.2, `rgba(${c},0)`); gr.addColorStop(1, `rgba(${c},1)`); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  }
+  fit(); document.getElementById('dwork').after(veil); dark.classList.add('v'); addEventListener('resize', fit);
   if (touch) document.getElementById('dhint').textContent = '手指點一下照亮牆面';
   const set = e => { const r = dark.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; };
   dark.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') set(e); });
   dark.addEventListener('pointerdown', set);
   dark.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') tx = ty = null; });
-  new IntersectionObserver(es => on = es[0].isIntersecting).observe(dark);
+  new IntersectionObserver(es => on = es[es.length - 1].isIntersecting, { rootMargin: '-1px 0px' }).observe(dark);
   (function loop(now) {
-    requestAnimationFrame(loop); if (!on) return;
+    requestAnimationFrame(loop); if (!on || (tx == null && (tk ^= 1))) return;      // 燈自己飄的時候，每秒 30 格就夠
     const t = (now - t0) / 1000, ax = tx ?? (.5 + Math.sin(t * .37) * .3), ay = ty ?? (.5 + Math.sin(t * .53 + 1) * .22);
-    lx += (ax - lx) * .06; ly += (ay - ly) * .06;
-    dark.style.setProperty('--x', (lx * 100) + '%'); dark.style.setProperty('--y', (ly * 100) + '%');
-    dark.style.setProperty('--r', Math.max(90, dark.clientWidth * .12) + 'px'); glow.style.opacity = tx == null ? 0 : 1;
+    lx += (ax - lx) * .08; ly += (ay - ly) * .08;
+    veil.style.transform = glow.style.transform = `translate3d(${lx * vw}px,${ly * vhh}px,0)`; const o = tx == null ? '0' : '1'; if (glow.style.opacity !== o) glow.style.opacity = o;
   })(t0);
 })();
 

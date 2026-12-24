@@ -52,7 +52,7 @@
   addEventListener('orientationchange', function () { w = 0; setTimeout(set, 350); });
 })();
 </script>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=1224">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4810149453056918"
      crossorigin="anonymous"></script>
 <style>
@@ -80,14 +80,17 @@ html.loading .entry .over{opacity:0}
 .entry .over{transition:opacity 1.4s ease .3s}
 
 /* ---------- 參觀動線 ---------- */
-#route{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2;overflow:visible}
+#route{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:2}
+#route svg{position:absolute;left:0;top:0;width:100%;overflow:visible}
+#rclip{position:absolute;left:0;top:0;width:100%;height:0;overflow:hidden;contain:strict}
+#rclip svg{will-change:transform}
 #route path.bg{fill:none;stroke:rgba(20,20,20,.08);stroke-width:1.2;stroke-dasharray:2 7}
 #route path.fg{fill:none;stroke:#141414;stroke-width:1.4;stroke-linecap:round}
 #route .st circle{fill:#fbfbf9;stroke:#141414;stroke-width:1.2;transition:fill .5s}
 #route .st.on circle{fill:#141414}
 #route .st text{font-family:var(--serif);font-style:italic;font-size:13px;fill:#141414;opacity:0;transition:opacity .6s}
 #route .st.on text{opacity:1}
-#route .tip{fill:#141414}
+#rtip{position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:#141414;will-change:transform}
 .gallery,.darkroom{z-index:3}
 .nav .links em{font-family:var(--serif);font-style:italic;color:var(--sub);margin-right:3px}
 .status{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11px;letter-spacing:.22em;color:var(--sub);margin-bottom:14px}
@@ -135,9 +138,10 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 @media (max-width:680px){.info{grid-template-columns:1fr 1fr;row-gap:12px}.hide-m{display:none}}
 
 /* ---------- 展間 I：3D 展廳 ---------- */
-.gallery{position:relative;height:calc(var(--vh,1vh)*760);background:#efede8}
+.gallery{position:relative;height:calc(var(--vh,1vh)*var(--gh,910));background:#efede8}
 .gallery .sticky{position:sticky;top:0;height:calc(var(--vh,1vh)*100);overflow:hidden}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y;opacity:0;transition:opacity .9s ease}
+.gallery.on #gl{opacity:1}
 .hud{position:absolute;inset:0;pointer-events:none}
 .hud .head-wrap{position:absolute;top:calc(80px + env(safe-area-inset-top));left:0;right:0;transition:opacity .8s}
 .hud .room-head{border-bottom-color:rgba(20,20,20,.5)}
@@ -151,7 +155,22 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 .nogl{padding:120px 28px;display:none}
 .wlist{list-style:none;margin-top:20px}.wlist li{padding:22px 0;border-bottom:1px solid var(--line)}.wlist h3{font-family:var(--serif);font-weight:500;font-size:22px}.wlist p{color:#555;font-size:14px;margin:6px 0}.wlist a{font-size:13px;letter-spacing:.14em;border-bottom:1px solid currentColor}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.gallery.fallback .sticky{display:none}.gallery.fallback{height:auto}.gallery.fallback .nogl{display:block}
+.gallery.flat .sticky{display:none}.gallery.flat{height:auto;background:linear-gradient(#e7e4dd,#efede8 30%,#e9e6df)}.gallery.flat .nogl{display:block;padding-top:calc(var(--vh,1vh)*16);padding-bottom:calc(var(--vh,1vh)*14)}
+/* 平面展牆 */
+.fw{list-style:none;margin-top:calc(var(--vh,1vh)*7)}
+.fw li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center;padding:64px 0;background:radial-gradient(46% 56% at 30% 44%,#fffdf7 0,rgba(255,253,247,.65) 45%,rgba(255,253,247,0) 100%)}
+.fw li:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);background:radial-gradient(46% 56% at 70% 44%,#fffdf7 0,rgba(255,253,247,.65) 45%,rgba(255,253,247,0) 100%)}
+.fw li:nth-child(even) .fr{order:2}.fw li:nth-child(even) .pq{justify-self:end}
+.fw .fr{display:block;justify-self:center;width:min(100%,360px);padding:34px;background:#fbfbf9;border:11px solid #161615;box-shadow:0 2px 3px rgba(40,34,24,.35),0 24px 34px -14px rgba(60,50,34,.55)}
+.fw .wide .fr{width:min(100%,560px)}
+.fw .fr img,.fw .fr svg{display:block;width:100%;height:auto}
+.fw .pq{max-width:320px;background:#fff;padding:22px 24px 24px;box-shadow:0 8px 18px -10px rgba(60,50,34,.5)}
+.fw .pq span{font-size:11px;letter-spacing:.2em;color:var(--sub)}.fw .pq h3{font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:.06em;margin:6px 0 2px}
+.fw .pq i{font-style:normal;font-size:12px;color:var(--sub);letter-spacing:.04em}.fw .pq p{font-size:14px;line-height:1.85;color:#333;margin-top:12px}
+.fw .pq a{display:inline-block;margin-top:14px;font-size:13px;letter-spacing:.14em;border-bottom:1px solid currentColor}
+@media (max-width:760px){.fw li,.fw li:nth-child(even){grid-template-columns:minmax(0,1fr);gap:26px;padding:44px 0;background:radial-gradient(80% 44% at 50% 34%,#fffdf7 0,rgba(255,253,247,.6) 50%,rgba(255,253,247,0) 100%)}.fw li:nth-child(even) .fr{order:0}.fw .pq,.fw li:nth-child(even) .pq{justify-self:center;width:100%;max-width:360px}.fw .fr{width:min(82%,300px);padding:24px;border-width:9px}.fw .wide .fr{width:100%}}
+.lite .sheet{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(239,237,232,.95)}
+.lite .where{mix-blend-mode:normal}.lite .where b{color:inherit}
 
 /* 展品說明卡（點作品後） */
 .sheet{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(239,237,232,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s}
@@ -213,6 +232,9 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 .darkroom blockquote{font-family:var(--serif);font-weight:300;font-size:clamp(23px,5.6vw,70px);line-height:1.6;letter-spacing:.06em;text-align:center;max-width:1000px}
 .darkroom blockquote small{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#9b9a94;margin-top:30px}
 .darkroom .ghost{position:absolute;font-family:var(--serif);color:#2c2c2a;font-size:clamp(60px,12vw,160px);font-weight:300;font-style:italic;pointer-events:none}
+.darkroom.v .work{-webkit-mask-image:none;mask-image:none}
+.darkroom .veil{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.darkroom.v .glow{left:0;top:0;will-change:transform}
 .darkroom .glow{position:absolute;left:var(--x,50%);top:var(--y,50%);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:1px solid rgba(255,255,255,.5);pointer-events:none;transition:opacity .4s}
 
 /* ---------- 展間 III：參觀資訊 ---------- */
@@ -252,10 +274,11 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
       Q = ['qTR', 'qBR', 'qBL', 'qTL'].map(function (id) { return document.getElementById(id); }),
       t0 = performance.now(), fonts = 0, loaded = 0, ended = false, k = 0, timer;
   var again = false; try { again = sessionStorage.getItem('suhao-seen') === '1'; sessionStorage.setItem('suhao-seen', '1'); } catch (e) {}
+  if (location.hash.length > 1) again = true;           // 從別頁點「參觀資訊」之類回來的，開場走快速版
   var MIN = again ? 400 : 1900;                       // 至少繞一圈半
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) MIN = 0;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fonts = 1; }); else fonts = 1;
-  addEventListener('load', function () { loaded = 1; });
+  document.addEventListener('DOMContentLoaded', function () { loaded = 1; });      // 不等廣告、流量分析那些外部程式
   function step() {
     Q.forEach(function (q) { q.classList.remove('on'); });
     Q[k % 4].classList.add('on'); k++;
@@ -272,7 +295,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
       L.classList.add('full');
       L.style.setProperty('--s', Math.ceil(Math.max(innerWidth, innerHeight) * .75) + 'px');
     }, again ? 350 : 800);
-    setTimeout(function () { L.classList.add('out'); H.classList.remove('loading'); H.classList.add('ready'); }, again ? 1250 : 1850);
+    setTimeout(function () { L.classList.add('out'); H.classList.remove('loading'); H.classList.add('ready'); document.dispatchEvent(new Event('suhao:ready')); }, again ? 1250 : 1850);
     setTimeout(function () { L.remove(); }, again ? 1900 : 2500);
   }
   L.addEventListener('click', function () { loaded = fonts = 1; MIN = 0; finish(); });
@@ -294,7 +317,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
   </div>
 </nav>
 
-<svg id="route" aria-hidden="true"><path class="bg" id="rbg"/><path class="fg" id="rfg"/><g id="rst"></g><circle class="tip" id="rtip" r="3.5"/></svg>
+<div id="route" aria-hidden="true"><svg><path class="bg" id="rbg"/></svg><div id="rclip"><svg><path class="fg" id="rfg"/></svg></div><svg><g id="rst"></g></svg><i id="rtip"></i></div>
 <div class="where" id="where">展間 <b id="whereN">入口</b></div>
 
 <!-- 入口 -->
@@ -425,24 +448,22 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 <script src="assets/protect.js"></script>
 <script src="assets/menu.js"></script>
 <script src="assets/works.js"></script>
-<script src="assets/exhibit.js"></script>
-<script>
-/* 3D 展廳（three.js，約 170 KB）不跟首頁一起載，開場就不用等它。
-   網頁載完稍等一下、或捲到展廳附近，才開始載入 */
-(function () {
-  let go = false; const load = () => { if (go) return; go = true; import('./assets/gallery3d.js').catch(() => {}); };
-  addEventListener('load', () => (window.requestIdleCallback || setTimeout)(load, { timeout: 2500 }));
-  new IntersectionObserver(es => { if (es[0].isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(document.getElementById('room1'));
-})();
-</script>
-<script src="assets/route.js"></script>
+<script src="assets/room.js?v=1224"></script>
+<script src="assets/exhibit.js?v=1224"></script>
+<script src="assets/route.js?v=1224"></script>
 <script>
 /* 閱覽室：最新 4 篇專欄，滑過去封面圖跟著游標 */
 (async function () {
   const C = window.SUHAO, box = document.getElementById('alist'), fl = document.getElementById('float');
-  let rows;
+  // 先用上次存的標題排好（高度馬上就對），再換成最新的
+  addEventListener('mousemove', e => { fl.style.left = (e.clientX + 150) + 'px'; fl.style.top = e.clientY + 'px'; });
+  const KEY = 'suhao_arts_v1'; let rows, old = null; try { old = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (old && old.length) show(old);
   try { rows = await C.listArticles(4); } catch (e) { rows = null; }
+  if (rows && rows.length) { try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} if (JSON.stringify(rows) !== JSON.stringify(old)) show(rows); return; }
+  if (rows === null && old && old.length) return;
   if (!rows || !rows.length) { box.innerHTML = '<div class="empty">' + (rows ? '第一篇專欄，正在寫。' : '專欄暫時讀不到，晚點再來。') + '</div>'; return; }
+  function show(rows) {
   box.innerHTML = rows.map(a => `
     <a class="arow" href="${C.articleUrl(a.slug)}" data-cover="${C.esc(a.cover_url || '')}">
       <span class="d">${C.date(a.published_at)}</span>
@@ -454,7 +475,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
     r.addEventListener('mouseenter', () => { const c = r.dataset.cover; if (!c) return; fl.style.backgroundImage = `url('${c}')`; fl.classList.add('on'); });
     r.addEventListener('mouseleave', () => fl.classList.remove('on'));
   });
-  addEventListener('mousemove', e => { fl.style.left = (e.clientX + 150) + 'px'; fl.style.top = e.clientY + 'px'; });
+  }
 })();
 </script>
 

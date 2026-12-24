@@ -100,5 +100,6 @@ html.menu-open,html.menu-open body{overflow:hidden}
   .nav .wrap > .pill{padding:6px 12px;letter-spacing:.18em}
 }
 
-/* 點導覽列跳到某個區塊時，標題不要被上方固定的導覽列蓋住 */
-section[id],header[id]{scroll-margin-top:calc(60px + env(safe-area-inset-top))}
+/* 老電腦、省電模式：拿掉每一格都要重算的毛玻璃和混色 */
+.lite .nav{background:rgba(251,251,249,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
+.lite .nav.dark{background:rgba(14,14,14,.95)}
