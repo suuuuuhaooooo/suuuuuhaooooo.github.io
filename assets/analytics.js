@@ -55,7 +55,7 @@
   let loaded = false;
   function load() {
     if (loaded || me) return; loaded = true;
-    const isArticle = /article\.html$/.test(location.pathname);
+    const isArticle = /article\.html$|^\/column\//.test(location.pathname);
     if (GA) {
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { dataLayer.push(arguments); };
@@ -151,7 +151,7 @@ html.menu-open .ck{display:none}`;
     return 'other';
   }
   function hooks() {
-    const slug = new URLSearchParams(location.search).get('s') || '';
+    const slug = new URLSearchParams(location.search).get('s') || decodeURIComponent((location.pathname.match(/^\/column\/(.+?)\.html$/) || [])[1] || '');
 
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href]');
@@ -186,7 +186,7 @@ html.menu-open .ck{display:none}`;
     }
 
     // 文章頁：瀏覽、閱讀進度、互動實驗、複製連結
-    if (/article\.html$/.test(location.pathname)) {
+    if (/article\.html$|^\/column\//.test(location.pathname)) {
       if (articleReady) pv(); else document.addEventListener('suhao:article', pv);
       setTimeout(pv, 5000);                                   // 文章載入失敗時，至少還是記一次瀏覽
 

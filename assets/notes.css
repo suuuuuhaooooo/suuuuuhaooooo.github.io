@@ -1,0 +1,74 @@
+/* 國中理化筆記（/notes/） */
+.notes{max-width:900px;margin:0 auto;padding:calc(124px + env(safe-area-inset-top)) 28px 90px}
+.crumb{font-size:12px;letter-spacing:.12em;color:var(--sub)}
+.crumb a{border-bottom:1px solid var(--line)}
+.crumb a:hover{color:var(--fg);border-bottom-color:var(--fg)}
+.notes h1{font-family:var(--serif);font-weight:300;font-size:clamp(38px,8vw,80px);letter-spacing:.05em;line-height:1.2;margin:20px 0 8px}
+.code{font-size:13px;letter-spacing:.14em;color:var(--sub)}
+.intro{font-family:var(--serif);font-size:18px;line-height:2;color:#2b2b2b;margin-top:28px;max-width:700px}
+.toc{list-style:none;border-top:1px solid var(--fg);margin-top:44px}
+.toc a{display:flex;gap:18px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:18px;letter-spacing:.04em;transition:padding .4s cubic-bezier(.16,.8,.2,1)}
+.toc a:hover{padding-left:10px}
+.toc a span{flex:none;min-width:46px;font-style:italic;color:var(--sub);font-size:15px}
+.toc a small{margin-left:auto;font-family:var(--sans);font-size:12px;color:var(--sub);letter-spacing:.06em;white-space:nowrap}
+.vids{margin-top:44px;font-size:14px}
+.vids a{display:block;font-family:var(--serif);font-size:17px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sec{margin-top:110px;scroll-margin-top:84px}
+.sec h2{font-family:var(--serif);font-weight:300;font-size:clamp(27px,4.6vw,42px);letter-spacing:.05em;line-height:1.35;border-bottom:1px solid var(--fg);padding-bottom:14px}
+.sec h2 em{color:var(--sub);margin-right:.5em;font-size:.72em}
+.sec h3{font-size:13px;font-weight:500;letter-spacing:.2em;margin:0 0 14px}
+.ask{font-family:var(--serif);font-size:19px;line-height:1.95;margin-top:28px}
+.fig{margin:36px 0 0;border:1px solid var(--fg);background:#fbfdfc}
+.fig svg{isolation:isolate;display:block;width:100%;height:auto;margin:0 auto;padding:22px}
+.fig figcaption{border-top:1px solid var(--fg);background:var(--bg);padding:14px 20px;font-size:14px;line-height:1.85;color:#3a3a38}
+.two{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;margin-top:44px}
+.sec li{line-height:1.9}
+.two ol,.two ul,.exam ul{padding-left:1.35em}
+.two li+li,.exam li+li{margin-top:.5em}
+.two li::marker,.exam li::marker{color:var(--sub)}
+.exam{margin-top:48px;background:var(--wall);padding:28px 30px 30px}
+.exam .sum{font-size:14px;color:#555;margin:-6px 0 18px}
+.exam .in{display:grid;grid-template-columns:1.35fr 1fr;gap:40px}
+.exam h4{font-size:14px;font-weight:600;margin-bottom:8px}
+.qs{margin-top:48px}
+.qs>ol{list-style:none;counter-reset:q}
+.qs>ol>li{counter-increment:q;border-top:1px solid var(--line);padding:22px 0 22px 44px;position:relative}
+.qs>ol>li::before{content:counter(q);position:absolute;left:0;top:20px;font-family:var(--serif);font-style:italic;font-size:22px;color:var(--sub)}
+.opts{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;margin-top:10px;color:#333}
+.opts.long{grid-template-columns:1fr}
+.opts li{padding-left:2em;text-indent:-2em}
+.qs summary{cursor:pointer;display:inline-block;list-style:none;margin-top:14px;font-size:13px;letter-spacing:.14em;border-bottom:1px solid var(--fg);padding-bottom:1px}
+.qs summary::-webkit-details-marker{display:none}
+.qs details p{margin-top:12px;color:#333}
+.golab{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-top:20px;border:1px solid var(--fg);padding:18px 22px;font-size:15px;line-height:1.7;transition:background .35s,color .35s}
+.golab:hover{background:var(--fg);color:var(--bg)}
+.golab b{font-weight:600;margin-right:.7em}
+.src{margin-top:80px;font-size:13px;line-height:1.9;color:#6d6d69;border-top:1px solid var(--line);padding-top:20px}
+.src a{border-bottom:1px solid currentColor}
+.pn{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);margin-top:60px}
+.pn a{padding:22px 0;font-family:var(--serif);font-size:20px}
+.pn a:last-child{text-align:right;grid-column:2}
+.pn span{display:block;font:12px var(--sans);letter-spacing:.14em;color:var(--sub);margin-bottom:4px}
+.cta{margin-top:60px;background:var(--wall);padding:34px 30px;text-align:center}
+.cta p{font-family:var(--serif);font-size:20px;letter-spacing:.06em;margin-bottom:18px}
+.vol{margin-top:84px}
+.vol h2{font-family:var(--serif);font-weight:300;font-size:clamp(28px,4.6vw,44px);letter-spacing:.06em}
+.vol h2 small{font-family:var(--sans);font-size:13px;letter-spacing:.12em;color:var(--sub);margin-left:1em}
+.vol .toc{margin-top:14px}
+.vol .toc a{display:grid;grid-template-columns:56px 1fr;gap:4px 18px}
+.vol .toc p{grid-column:2;font-family:var(--sans);font-size:14px;line-height:1.8;color:#666;letter-spacing:0}
+.nav .links em{font-family:var(--serif);font-style:italic;color:var(--sub);margin-right:3px}
+@media (max-width:720px){
+  .notes{padding-left:22px;padding-right:22px}
+  .intro,.ask{font-size:17px}
+  .sec{margin-top:84px}
+  .two,.exam .in{grid-template-columns:1fr;gap:32px}
+  .fig,.exam{margin-left:-22px;margin-right:-22px}
+  .fig{border-left:0;border-right:0}
+  .fig svg{padding:16px 10px}
+  .exam{padding:26px 22px}
+  .opts{grid-template-columns:1fr}
+  .qs>ol>li{padding-left:34px}
+  .toc a small{display:none}
+  .golab{align-items:flex-start}
+}

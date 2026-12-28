@@ -2,5 +2,11 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /admin-works.html
+Disallow: /-/test.html
+Disallow: /-/rpg.html
+Disallow: /-/import.html
+Disallow: /-/activate.html
+Disallow: /-/forgot.html
+Disallow: /-/ai-solver.html
 
 Sitemap: https://suuuuuhaooooo.github.io/sitemap.xml

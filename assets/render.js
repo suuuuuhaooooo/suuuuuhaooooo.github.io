@@ -23,7 +23,7 @@ window.renderArticle = function (el, md) {
              .replace(/MATHINLINE(\d+)END/g, (_, i) => tex(math[i][0], false))
              .replace(/\{(官方|報導|訪談|推估|假設|研究)\}/g, (_, k) => `<span class="ev ev-${{ 官方: 'a', 研究: 'a', 報導: 'b', 訪談: 'c', 推估: 'd', 假設: 'd' }[k]}">${k}</span>`);
   el.innerHTML = html;
-  el.querySelectorAll('img').forEach(im => { im.loading = 'lazy'; im.decoding = 'async'; });
+  el.querySelectorAll('img').forEach(im => { im.setAttribute('loading', 'lazy'); im.setAttribute('decoding', 'async'); });
 
   // 先猜卡、注意框
   el.querySelectorAll('blockquote').forEach(bq => {
@@ -41,7 +41,6 @@ window.renderArticle = function (el, md) {
     const ans = box.querySelector('.ga');
     if (rest.trim()) { const p = document.createElement('p'); p.innerHTML = rest; ans.appendChild(p); }
     [...bq.children].slice(1).forEach(c => ans.appendChild(c));
-    box.querySelector('.gb').onclick = e => { box.classList.add('open'); e.target.remove(); };
     bq.replaceWith(box);
   });
 
@@ -50,7 +49,7 @@ window.renderArticle = function (el, md) {
     const lang = (code.className.match(/language-(\w+)/) || [])[1];
     if (lang !== 'lab' && lang !== 'embed') return;
     const pre = code.parentElement, fig = document.createElement('figure'); fig.className = 'lab';
-    const f = document.createElement('iframe'); f.loading = 'lazy'; f.title = '互動實驗';
+    const f = document.createElement('iframe'); f.setAttribute('loading', 'lazy'); f.title = '互動實驗';
     if (lang === 'embed') {
       const url = code.textContent.trim();
       if (!/^(\/|https:\/\/suuuuuhaooooo\.github\.io\/)/.test(url)) return;   // 只嵌自己網站的頁面
@@ -59,30 +58,41 @@ window.renderArticle = function (el, md) {
     } else {
       // 隔離執行：不能碰到網站本身、也拿不到登入資訊
       f.setAttribute('sandbox', 'allow-scripts');
-      const id = 'lab' + Math.random().toString(36).slice(2);
-      f.srcdoc = `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+      f.setAttribute('srcdoc', `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
         body{margin:0;padding:18px;font:15px/1.7 "PingFang TC","Noto Sans TC",system-ui,sans-serif;color:#141414;background:#fff}
         input[type=range]{width:100%;accent-color:#141414}button{font:inherit;padding:6px 14px;border:1px solid #141414;background:#fff;cursor:pointer}
         button:hover{background:#141414;color:#fff}label{display:block;margin:8px 0 2px;font-size:13px;color:#666}canvas,svg{max-width:100%;display:block}
         .out{font:500 20px/1.5 Georgia,serif;margin-top:10px}</style>${code.textContent}
-        <script>new ResizeObserver(()=>parent.postMessage({lab:'${id}',h:document.documentElement.scrollHeight},'*')).observe(document.body)<\/script>`;
-      // 實驗載入後才知道真正的高度。以前是「捲到附近才載入」，一載入就從 320px 長高，下面的文字整段往下跳。
-      // 現在一開頁就先載好；高度改變時，如果實驗在畫面上方（讀者已經讀過的地方），就把捲動位置補回來，畫面不會跳。
-      addEventListener('message', e => {
-        if (!(e.data && e.data.lab === id)) return;
-        const nh = Math.min(1400, e.data.h + 4), oh = f.offsetHeight;
-        if (Math.abs(nh - oh) < 2) return;
-        const above = f.getBoundingClientRect().bottom < 0;
-        f.style.height = nh + 'px';
-        if (above && !(window.CSS && CSS.supports('overflow-anchor', 'auto'))) scrollBy(0, nh - oh);   // Chrome 會自己補，Safari 才需要手動補
-      });
-      f.loading = 'eager'; f.style.height = '420px';
+        <script>(()=>{const p=()=>parent.postMessage({lab:1,h:document.documentElement.scrollHeight},'*');new ResizeObserver(p).observe(document.body);addEventListener('message',p)})()<\/script>`);
+      f.setAttribute('loading', 'eager'); f.style.height = '420px';
       fig.innerHTML = '<figcaption><span>動手試</span><span>拖拉、按按看</span></figcaption>';
     }
     fig.insertBefore(f, fig.firstChild); pre.replaceWith(fig);
   });
 
   el.querySelectorAll('a[href^="http"]').forEach(a => { if (!a.href.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener'; } });
+  window.hydrateArticle(el);
+};
+
+/* 讓文章裡的按鈕和互動實驗動起來（靜態文章頁的內容已經寫在網頁裡，只需要做這一步） */
+window.hydrateArticle = function (el) {
+  el.querySelectorAll('.guess .gb').forEach(b => { b.onclick = () => { b.closest('.guess').classList.add('open'); b.remove(); }; });
+  const labs = () => [...document.querySelectorAll('figure.lab iframe[srcdoc]')];
+  if (!window.hydrateArticle.on) {
+    window.hydrateArticle.on = true;
+    // 實驗載入後才知道真正的高度。如果實驗在畫面上方（讀者已經讀過的地方），就把捲動位置補回來，畫面不會跳
+    addEventListener('message', e => {
+      if (!(e.data && e.data.lab)) return;
+      const f = labs().find(x => x.contentWindow === e.source); if (!f) return;
+      const nh = Math.min(1400, e.data.h + 4), oh = f.offsetHeight;
+      if (Math.abs(nh - oh) < 2) return;
+      const above = f.getBoundingClientRect().bottom < 0;
+      f.style.height = nh + 'px';
+      if (above && !(window.CSS && CSS.supports('overflow-anchor', 'auto'))) scrollBy(0, nh - oh);   // Chrome 會自己補，Safari 才需要手動補
+    });
+  }
+  // 實驗可能比這支程式更早載好，所以主動問一次高度
+  labs().forEach(f => { const ask = () => f.contentWindow && f.contentWindow.postMessage('size', '*'); f.addEventListener('load', ask); ask(); });
 };
 
 /* 專欄共用樣式（前台與後台預覽都會載入） */

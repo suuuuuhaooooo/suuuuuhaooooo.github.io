@@ -57,8 +57,12 @@ main{padding:140px 0 80px}
 .book .tools{display:flex;justify-content:flex-end;margin-top:14px}
 .book .tools a{font-size:12px;letter-spacing:.16em;color:#bdbcb5;border-bottom:1px solid currentColor}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 26px;margin-top:30px}
-.v{display:block;text-align:left;color:inherit;background:none;border:0;padding:0;cursor:pointer;font:inherit}
-.v .th{position:relative;aspect-ratio:16/9;background:#1a1a19 center/cover no-repeat;overflow:hidden}
+.v button{display:block;width:100%;text-align:left;color:inherit;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.v .d{margin-top:10px;font-size:14px;line-height:1.85;color:#a9a8a1;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.v .n{display:inline-block;margin-top:12px;font-size:13px;letter-spacing:.08em;color:#efeee8;border-bottom:1px solid currentColor}
+.nowd{display:none;margin-top:14px;font-size:15px;line-height:1.95;color:#bdbcb5;white-space:pre-line;max-width:760px}
+.nowd.on{display:block}
+.v .th{display:block;position:relative;aspect-ratio:16/9;background:#1a1a19 center/cover no-repeat;overflow:hidden}
 .v .th::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18);transition:background .4s}
 .v .pl{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border:1px solid rgba(255,255,255,.85);border-radius:50%;z-index:1;transition:transform .5s cubic-bezier(.16,.8,.2,1)}
 .v .pl::before{content:"";position:absolute;left:21px;top:17px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
@@ -100,73 +104,53 @@ footer.site a{color:#bdbcb5}
 
   <div class="screen" id="screen"></div>
   <div class="now" id="now"><div><span id="nowU"></span>　<b id="nowT"></b></div><a id="nowYT" target="_blank" rel="noopener">在 YouTube 開啟</a></div>
+  <p class="nowd" id="nowD"></p>
 
-  <div id="books"></div>
+  <div id="books" data-sig="qbi2hkug"><!--videos-->
+<section class="book"><div class="room-head"><h2>最新上架</h2><span class="label">NEW · 自動更新</span></div><div class="grid"><div class="v" data-id="_ONIG1nzjnA"><button type="button" aria-label="播放：基本測量➊｜測量、單位與估計"><span class="th" style="background-image:url('https://i.ytimg.com/vi/_ONIG1nzjnA/hqdefault.jpg')"><i class="pl"></i></span><span class="u">國二上 理化　1-1</span><span class="t">基本測量➊｜測量、單位與估計</span></button></div><div class="v" data-id="7uJ7cxWRQvU"><button type="button" aria-label="播放：科學方法與實驗室守則❷｜實驗室安全與常用器材"><span class="th" style="background-image:url('https://i.ytimg.com/vi/7uJ7cxWRQvU/hqdefault.jpg')"><i class="pl"></i></span><span class="u">國二上 理化　0-2</span><span class="t">科學方法與實驗室守則❷｜實驗室安全與常用器材</span></button></div><div class="v" data-id="sXN_AT5P-Bc"><button type="button" aria-label="播放：科學方法與實驗室守則❶｜科學方法"><span class="th" style="background-image:url('https://i.ytimg.com/vi/sXN_AT5P-Bc/hqdefault.jpg')"><i class="pl"></i></span><span class="u">國二上 理化　0-1</span><span class="t">科學方法與實驗室守則❶｜科學方法</span></button></div><div class="v" data-id="irXYUS6mYd8"><button type="button" aria-label="播放：觀念四　小數取概數｜精選習題"><span class="th" style="background-image:url('https://i.ytimg.com/vi/irXYUS6mYd8/hqdefault.jpg')"><i class="pl"></i></span><span class="u">國小五年級 數學　1-4-5</span><span class="t">觀念四　小數取概數｜精選習題</span></button></div><div class="v" data-id="21k-PC2rVnw"><button type="button" aria-label="播放：觀念三　多位小數的加減｜演練1"><span class="th" style="background-image:url('https://i.ytimg.com/vi/21k-PC2rVnw/hqdefault.jpg')"><i class="pl"></i></span><span class="u">國小五年級 數學　1-3-4</span><span class="t">觀念三　多位小數的加減｜演練1</span></button></div><div class="v" data-id="2GyXor7E-Ks"><button type="button" aria-label="播放：觀念三　多位小數的加減｜精選習題"><span class="th" style="background-image:url('https://i.ytimg.com/vi/2GyXor7E-Ks/hqdefault.jpg')"><i class="pl"></i></span><span class="u">國小五年級 數學　1-3-6</span><span class="t">觀念三　多位小數的加減｜精選習題</span></button></div></div></section>
+<section class="book"><div class="room-head"><h2>國二上 理化</h2><span class="label">03 支</span></div><div class="grid"><div class="v" data-id="sXN_AT5P-Bc"><button type="button" aria-label="播放：科學方法與實驗室守則❶｜科學方法"><span class="th" style="background-image:url('https://i.ytimg.com/vi/sXN_AT5P-Bc/hqdefault.jpg')"><i class="pl"></i></span><span class="u">0-1</span><span class="t">科學方法與實驗室守則❶｜科學方法</span></button><p class="d">科學研究不只是觀察現象，更重要的是如何透過有系統的步驟，找出問題的答案。 本集將帶你認識理化實驗中最重要的基礎概念，科學方法。從觀察現象、提出問題、形成假設，到設計實驗、分析結果與提出結論，逐步了解科學家如何運用實驗驗證想法。 無論是日常生活中的自然現象，還是</p><a class="n" href="/notes/b3ch0.html">讀這一章的筆記</a></div><div class="v" data-id="7uJ7cxWRQvU"><button type="button" aria-label="播放：科學方法與實驗室守則❷｜實驗室安全與常用器材"><span class="th" style="background-image:url('https://i.ytimg.com/vi/7uJ7cxWRQvU/hqdefault.jpg')"><i class="pl"></i></span><span class="u">0-2</span><span class="t">科學方法與實驗室守則❷｜實驗室安全與常用器材</span></button><p class="d">※勘誤：本生燈主要使用可燃氣體（瓦斯）作為燃料。 進行理化實驗時，除了了解實驗原理與操作方法，更重要的是遵守實驗室的安全規範，才能確保自己與他人的安全。 本集將帶你認識理化實驗中不可忽視的基礎知識，實驗室守則。從實驗前的準備、實驗器材的正確使用，到實驗過程中</p><a class="n" href="/notes/b3ch0.html">讀這一章的筆記</a></div><div class="v" data-id="_ONIG1nzjnA"><button type="button" aria-label="播放：基本測量➊｜測量、單位與估計"><span class="th" style="background-image:url('https://i.ytimg.com/vi/_ONIG1nzjnA/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-1</span><span class="t">基本測量➊｜測量、單位與估計</span></button><p class="d">進行理化實驗時，測量是建立科學數據與驗證實驗結果的重要基礎。無論是測量物體的長度、質量、時間，還是液體的體積，都必須了解測量單位的意義、測量工具的使用方式，以及如何正確記錄測量結果。 本集將帶你認識理化實驗中最基本的測量概念，測量單位與估計。從國際單位制（SI）的</p><a class="n" href="/notes/b3ch1.html">讀這一章的筆記</a></div></div></section>
+<section class="book"><div class="room-head"><h2>國小五年級 數學</h2><span class="label">11 支</span></div><div class="grid"><div class="v" data-id="5m_EMIoeCfY"><button type="button" aria-label="播放：觀念三　多位小數的加減｜範例"><span class="th" style="background-image:url('https://i.ytimg.com/vi/5m_EMIoeCfY/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-3-1</span><span class="t">觀念三　多位小數的加減｜範例</span></button></div><div class="v" data-id="vZsyu3MnIdI"><button type="button" aria-label="播放：觀念三　多位小數的加減｜範例"><span class="th" style="background-image:url('https://i.ytimg.com/vi/vZsyu3MnIdI/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-3-2</span><span class="t">觀念三　多位小數的加減｜範例</span></button></div><div class="v" data-id="kQ03DNrY2ec"><button type="button" aria-label="播放：觀念三　多位小數的加減｜範例"><span class="th" style="background-image:url('https://i.ytimg.com/vi/kQ03DNrY2ec/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-3-3</span><span class="t">觀念三　多位小數的加減｜範例</span></button></div><div class="v" data-id="21k-PC2rVnw"><button type="button" aria-label="播放：觀念三　多位小數的加減｜演練1"><span class="th" style="background-image:url('https://i.ytimg.com/vi/21k-PC2rVnw/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-3-4</span><span class="t">觀念三　多位小數的加減｜演練1</span></button></div><div class="v" data-id="dl6is1uz2vw"><button type="button" aria-label="播放：觀念三　多位小數的加減｜演練2"><span class="th" style="background-image:url('https://i.ytimg.com/vi/dl6is1uz2vw/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-3-5</span><span class="t">觀念三　多位小數的加減｜演練2</span></button></div><div class="v" data-id="2GyXor7E-Ks"><button type="button" aria-label="播放：觀念三　多位小數的加減｜精選習題"><span class="th" style="background-image:url('https://i.ytimg.com/vi/2GyXor7E-Ks/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-3-6</span><span class="t">觀念三　多位小數的加減｜精選習題</span></button></div><div class="v" data-id="_gINXQY3qgY"><button type="button" aria-label="播放：觀念四　小數取概數｜範例"><span class="th" style="background-image:url('https://i.ytimg.com/vi/_gINXQY3qgY/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-4-1</span><span class="t">觀念四　小數取概數｜範例</span></button></div><div class="v" data-id="ER8AtWNfLqs"><button type="button" aria-label="播放：觀念四　小數取概數｜演練1"><span class="th" style="background-image:url('https://i.ytimg.com/vi/ER8AtWNfLqs/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-4-2</span><span class="t">觀念四　小數取概數｜演練1</span></button></div><div class="v" data-id="B2MIAMIigmQ"><button type="button" aria-label="播放：觀念四　小數取概數｜演練2"><span class="th" style="background-image:url('https://i.ytimg.com/vi/B2MIAMIigmQ/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-4-3</span><span class="t">觀念四　小數取概數｜演練2</span></button></div><div class="v" data-id="ZA9uFSTmR98"><button type="button" aria-label="播放：觀念四　小數取概數｜演練3"><span class="th" style="background-image:url('https://i.ytimg.com/vi/ZA9uFSTmR98/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-4-4</span><span class="t">觀念四　小數取概數｜演練3</span></button></div><div class="v" data-id="irXYUS6mYd8"><button type="button" aria-label="播放：觀念四　小數取概數｜精選習題"><span class="th" style="background-image:url('https://i.ytimg.com/vi/irXYUS6mYd8/hqdefault.jpg')"><i class="pl"></i></span><span class="u">1-4-5</span><span class="t">觀念四　小數取概數｜精選習題</span></button></div></div></section>
+<section class="book"><div class="room-head"><h2>其他影片</h2><span class="label">01 支</span></div><div class="grid"><div class="v" data-id="qWV29-Ja5QE"><button type="button" aria-label="播放：版權宣告"><span class="th" style="background-image:url('https://i.ytimg.com/vi/qWV29-Ja5QE/hqdefault.jpg')"><i class="pl"></i></span><span class="u">2026.12.13</span><span class="t">版權宣告</span></button><p class="d">© 2026 Su-Hao. All Rights Reserved.</p></div></div></section>
+<!--/videos--></div>
 </div></main>
 
 <footer class="site"><div class="wrap">
-  <div class="row"><a href="/">首頁</a><a href="/articles.html">專欄</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="/privacy.html">隱私權說明</a></div>
+  <div class="row"><a href="/">首頁</a><a href="/articles.html">專欄</a><a href="/notes/">理化筆記</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="/privacy.html">隱私權說明</a></div>
   © 2026 蘇昊數理 SUHAO MATH &amp; SCIENCE
 </div></footer>
 
-<script src="/assets/config.js"></script>
-<script src="/assets/analytics.js"></script>
-<script src="/assets/courses.js"></script>
+<script src="/assets/config.js?v=1228"></script>
+<script src="/assets/analytics.js?v=1228"></script>
+<script src="/assets/courses.js?v=1228"></script>
 <script src="/assets/logo.js"></script>
 <script src="/assets/protect.js"></script>
 <script src="/assets/menu.js"></script>
 <script>
 (async function () {
-  const D = window.SUHAO_COURSES || {}, esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const vid = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m ? m[1] : ''; };
-  const box = document.getElementById('books'), top = document.getElementById('topBtns');
-
-  // 1) 自動抓到的影片（GitHub 每 6 小時更新一次 assets/videos.json）
+  const C = window.SUHAO, D = window.SUHAO_COURSES, box = document.getElementById('books'), top = document.getElementById('topBtns');
+  const NOTES = ['b3ch0','b3ch1','b3ch2','b3ch3','b3ch4','b3ch5','b3ch6','b4ch1','b4ch2','b4ch3','b4ch4','b4ch5','b4ch6','b5ch1','b5ch2','b5ch3','b5ch4','b6ch1','b6ch2'];
+  // 片單由 GitHub 自動更新 assets/videos.json；網頁裡已經先寫好一份，有新影片才重排
   let feed = { videos: [] };
   try { const r = await fetch('/assets/videos.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-store' }); if (r.ok) feed = await r.json(); } catch (_) {}
-  // 2) 手動補的舊影片
-  const map = new Map();
-  (feed.videos || []).forEach(v => map.set(v.id, v));
-  (D.EXTRA || []).forEach(v => { const id = vid(v.url); if (id && !map.has(id)) map.set(id, { id, title: v.title || '', published: v.published || '' }); });
-  const all = [...map.values()].sort((a, b) => String(b.published).localeCompare(String(a.published)));
-
-  const ch = D.CHANNEL || feed.channel_url || '';
-  if (ch) top.innerHTML = `<a class="btn light solid" href="${esc(ch)}" target="_blank" rel="noopener">到 YouTube 看全部　→</a><a class="btn light" href="${esc(ch)}?sub_confirmation=1" target="_blank" rel="noopener">訂閱頻道</a>`;
-  if (!all.length) { box.innerHTML = '<p class="empty">片單整理中，很快就會上架。</p>'; return; }
-
-  // 從標題認出冊別和單元：「國二上」「國三下」……＋「1-3」
-  const BOOKS = ['國一上', '國一下', '國二上', '國二下', '國三上', '國三下'];
-  const info = v => {
-    const t = v.title || '', b = (t.match(/國[一二三][上下]/) || [])[0] || '', u = (t.match(/(\d{1,2})\s*[-－–]\s*(\d{1,2})/) || []);
-    const clean = t.replace(/【[^】]*】|\[[^\]]*\]/g, '').replace(/[｜|].*$/, '').replace(/國[一二三][上下]/, '').replace(/\d{1,2}\s*[-－–]\s*\d{1,2}/, '').trim() || t;
-    return { book: b, unit: u[0] ? `${+u[1]}-${+u[2]}` : '', key: u[0] ? (+u[1]) * 100 + (+u[2]) : 9999, name: clean };
-  };
-  const list = all.map((v, i) => ({ ...v, ...info(v), i }));
-  const card = v => `<button class="v" data-i="${v.i}" type="button"><span class="th" style="background-image:url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')"><i class="pl"></i></span><span class="u">${esc([v.book, v.unit].filter(Boolean).join('　') || (v.published ? v.published.slice(0, 10).replace(/-/g, '.') : '影片'))}</span><span class="t">${esc(v.name)}</span></button>`;
-
-  let html = '';
-  const latest = list.filter(v => !v.short).slice(0, D.LATEST || 6);
-  if (latest.length) html += `<section class="book"><div class="room-head"><h2>最新上架</h2><span class="label">NEW · 自動更新</span></div><div class="grid">${latest.map(card).join('')}</div></section>`;
-  const groups = {};
-  list.forEach(v => { const g = v.book || '其他影片'; (groups[g] = groups[g] || []).push(v); });
-  [...BOOKS, '其他影片'].filter(g => groups[g]).forEach(g => {
-    const vs = groups[g].sort((a, b) => a.key - b.key || String(a.published).localeCompare(String(b.published)));
-    html += `<section class="book"><div class="room-head"><h2>${esc(g)}</h2><span class="label">${String(vs.length).padStart(2, '0')} 支</span></div><div class="grid">${vs.map(card).join('')}</div></section>`;
-  });
-  box.innerHTML = html;
+  const list = D.list(feed), had = !!box.querySelector('.v');
+  const ch = C.esc(D.CHANNEL || feed.channel_url || '');
+  if (ch) top.innerHTML = `<a class="btn light solid" href="${ch}" target="_blank" rel="noopener">到 YouTube 看全部　→</a><a class="btn light" href="${ch}?sub_confirmation=1" target="_blank" rel="noopener">訂閱頻道</a>`;
+  if (!list.length) { if (!had) box.innerHTML = '<p class="empty">片單暫時讀不到，晚點再來。</p>'; return; }
+  if (!had || box.dataset.sig !== D.sig(list)) box.innerHTML = D.render(list, NOTES);
 
   // 點了才載入 YouTube 播放器（youtube-nocookie：按播放前不放 YouTube 的 Cookie，頁面也比較快）
-  const scr = document.getElementById('screen'), now = document.getElementById('now');
+  const scr = document.getElementById('screen'), now = document.getElementById('now'), nd = document.getElementById('nowD');
   box.addEventListener('click', e => {
-    const b = e.target.closest('.v[data-i]'); if (!b) return;
-    const v = list[+b.dataset.i];
-    scr.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    const b = e.target.closest('.v button'); if (!b) return;
+    const v = list.find(x => x.id === b.parentElement.dataset.id); if (!v) return;
+    scr.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1" title="${C.esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     scr.classList.add('on'); now.classList.add('on');
-    document.getElementById('nowU').textContent = [v.book, v.unit].filter(Boolean).join('　');
-    document.getElementById('nowT').textContent = v.name;
+    document.getElementById('nowU').textContent = [v.info.book === '其他影片' ? '' : v.info.book, v.info.unit].filter(Boolean).join('　');
+    document.getElementById('nowT').textContent = v.info.name;
     document.getElementById('nowYT').href = 'https://www.youtube.com/watch?v=' + v.id;
+    nd.textContent = v.text; nd.classList.toggle('on', !!v.text);
     document.querySelectorAll('.v.playing').forEach(x => x.classList.remove('playing'));
-    document.querySelectorAll(`.v[data-i="${v.i}"]`).forEach(x => x.classList.add('playing'));
+    document.querySelectorAll(`.v[data-id="${v.id}"]`).forEach(x => x.classList.add('playing'));
     scr.scrollIntoView({ behavior: 'smooth', block: 'center' });
     window.suhaoTrack && suhaoTrack('play_video', { video: v.id, title: v.title });
   });

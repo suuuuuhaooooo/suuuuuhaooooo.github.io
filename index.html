@@ -384,7 +384,7 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 <section class="column" id="column" data-room="III">
   <div class="wrap">
     <div class="room-head rv"><h2>展間 III　閱覽室</h2><span class="label">READING ROOM · 專欄</span></div>
-    <div class="alist" id="alist"><div class="empty">正在整理書架…</div></div>
+    <div class="alist" id="alist"><!--articles--><!--/articles--></div>
     <div class="colmore rv"><span class="label">COLUMN</span><a class="btn" href="articles.html"><span class="arrow">看全部專欄　</span></a></div>
   </div>
   <div class="float" id="float"></div>
@@ -427,9 +427,9 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
   <div class="wrap">
     <div class="row">
       <a href="articles.html">專欄</a><a href="/-/profile.html">師資簡介</a><a href="/-/schedule.html">排課總表</a><a href="/-/FAQ.html">常見問題</a>
-      <a href="courses.html">影音課程</a><a href="/-/classroom.html">雲端教室</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="privacy.html">隱私權說明</a><a href="/-/">舊版入口網</a>
+      <a href="courses.html">影音課程</a><a href="/notes/">理化筆記</a><a href="/-/classroom.html">雲端教室</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="privacy.html">隱私權說明</a><a href="/-/">舊版入口網</a>
     </div>
-    <span class="still">這個展，還在佈展中。</span>© 2026 蘇昊數理 SUHAO MATH &amp; SCIENCE
+    <span class="still">長期展出，作品陸續更新。</span>© 2026 蘇昊數理 SUHAO MATH &amp; SCIENCE
   </div>
 </footer>
 
@@ -442,8 +442,8 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/config.js"></script>
-<script src="assets/analytics.js"></script>
+<script src="assets/config.js?v=1228"></script>
+<script src="assets/analytics.js?v=1228"></script>
 <script src="assets/logo.js"></script>
 <script src="assets/protect.js"></script>
 <script src="assets/menu.js"></script>
@@ -455,26 +455,17 @@ footer.site .still{display:block;font-family:var(--serif);font-size:14px;letter-
 /* 閱覽室：最新 4 篇專欄，滑過去封面圖跟著游標 */
 (async function () {
   const C = window.SUHAO, box = document.getElementById('alist'), fl = document.getElementById('float');
-  // 先用上次存的標題排好（高度馬上就對），再換成最新的
   addEventListener('mousemove', e => { fl.style.left = (e.clientX + 150) + 'px'; fl.style.top = e.clientY + 'px'; });
-  const KEY = 'suhao_arts_v1'; let rows, old = null; try { old = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (old && old.length) show(old);
-  try { rows = await C.listArticles(4); } catch (e) { rows = null; }
-  if (rows && rows.length) { try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} if (JSON.stringify(rows) !== JSON.stringify(old)) show(rows); return; }
-  if (rows === null && old && old.length) return;
-  if (!rows || !rows.length) { box.innerHTML = '<div class="empty">' + (rows ? '第一篇專欄，正在寫。' : '專欄暫時讀不到，晚點再來。') + '</div>'; return; }
-  function show(rows) {
-  box.innerHTML = rows.map(a => `
-    <a class="arow" href="${C.articleUrl(a.slug)}" data-cover="${C.esc(a.cover_url || '')}">
-      <span class="d">${C.date(a.published_at)}</span>
-      <div><h3>${C.esc(a.title)}</h3>${a.excerpt ? `<p>${C.esc(a.excerpt)}</p>` : ''}</div>
-      <span class="t">${C.esc((a.tags || [])[0] || '')}</span>
-      ${a.cover_url ? `<span class="thumb" style="background-image:url('${C.esc(a.cover_url)}')"></span>` : ''}
-    </a>`).join('');
-  box.querySelectorAll('.arow').forEach(r => {
-    r.addEventListener('mouseenter', () => { const c = r.dataset.cover; if (!c) return; fl.style.backgroundImage = `url('${c}')`; fl.classList.add('on'); });
-    r.addEventListener('mouseleave', () => fl.classList.remove('on'));
-  });
+  const had = !!box.querySelector('.arow');      // 列表已經事先寫在網頁裡（tools/build.js）
+  bind();
+  let rows; try { rows = await C.listArticles(4); } catch (e) { rows = null; }
+  if (rows && rows.length) { if (!had || C.sigList(rows) !== box.dataset.sig) { box.innerHTML = rows.map(C.row).join(''); bind(); } return; }
+  if (!had) box.innerHTML = '<div class="empty">' + (rows ? '第一篇專欄，正在寫。' : '專欄暫時讀不到，晚點再來。') + '</div>';
+  function bind() {
+    box.querySelectorAll('.arow').forEach(r => {
+      r.addEventListener('mouseenter', () => { const c = r.dataset.cover; if (!c) return; fl.style.backgroundImage = `url('${c}')`; fl.classList.add('on'); });
+      r.addEventListener('mouseleave', () => fl.classList.remove('on'));
+    });
   }
 })();
 </script>

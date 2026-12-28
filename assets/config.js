@@ -19,7 +19,29 @@ window.SUHAO = {
   // 共用小工具
   C.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   C.date = d => { const x = new Date(d); return `${x.getFullYear()}.${String(x.getMonth() + 1).padStart(2, '0')}.${String(x.getDate()).padStart(2, '0')}`; };
-  C.articleUrl = slug => 'article.html?s=' + encodeURIComponent(slug);
+  // 已經有靜態網頁的文章（由 tools/build.js 產生）直接連過去；剛發布、還沒產生的先用 article.html
+  C.statics = new Set([...document.querySelectorAll('[data-slug]')].map(e => e.dataset.slug));
+  C.articleUrl = slug => C.statics.has(slug) ? '/column/' + encodeURIComponent(slug) + '.html' : '/article.html?s=' + encodeURIComponent(slug);
+  // 內容指紋：用來判斷靜態網頁和資料庫的內容是不是同一版
+  C.hash = v => { const s = JSON.stringify(v); let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length.toString(36); };
+  const T = d => new Date(d).getTime();
+  C.sigList = list => C.hash(list.map(a => [a.slug, a.title, a.excerpt || '', a.cover_url || '', a.tags || [], T(a.published_at)]));
+  C.sigArticle = a => C.hash([a.title, a.excerpt || '', a.cover_url || '', a.tags || [], a.body || '', T(a.published_at)]);
+  // 不載入 supabase 套件也能讀資料（靜態文章頁用）
+  C.rest = (path, body) => fetch(C.SUPABASE_URL + '/rest/v1/' + path, { method: body ? 'POST' : 'GET', headers: { apikey: C.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
+  // 文章列表的樣子：首頁一列、專欄頁一張卡（瀏覽器和 tools/build.js 共用）
+  C.row = a => `
+    <a class="arow" href="${C.articleUrl(a.slug)}"${C.statics.has(a.slug) ? ` data-slug="${C.esc(a.slug)}"` : ''} data-cover="${C.esc(a.cover_url || '')}">
+      <span class="d">${C.date(a.published_at)}</span>
+      <div><h3>${C.esc(a.title)}</h3>${a.excerpt ? `<p>${C.esc(a.excerpt)}</p>` : ''}</div>
+      <span class="t">${C.esc((a.tags || [])[0] || '')}</span>
+      ${a.cover_url ? `<span class="thumb" style="background-image:url('${C.esc(a.cover_url)}')"></span>` : ''}
+    </a>`;
+  C.card = (a, i, big) => `<a class="card${big ? ' big' : ''}" href="${C.articleUrl(a.slug)}"${C.statics.has(a.slug) ? ` data-slug="${C.esc(a.slug)}"` : ''} style="animation-delay:${(Math.min(i, 8) * .07).toFixed(2)}s">
+        <div class="cv" style="${a.cover_url ? `background-image:url('${C.esc(a.cover_url)}')` : ''}">${a.cover_url ? '' : `<b>${C.esc(a.title.charAt(0))}</b>`}</div>
+        <div><div class="meta"><span>${C.date(a.published_at)}</span><span>${C.esc((a.tags || []).join('・'))}</span></div>
+        <h2>${C.esc(a.title)}</h2>${a.excerpt ? `<p>${C.esc(a.excerpt)}</p>` : ''}</div></a>`;
 
   // 不在正式網域（例如預覽）時，讀不到資料就用示範文章，方便看版面
   C.demo = !/suuuuuhaooooo\.github\.io$|^localhost$/.test(location.hostname);

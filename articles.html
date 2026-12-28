@@ -29,6 +29,10 @@
 .head{padding:calc(150px + env(safe-area-inset-top)) 0 30px;border-bottom:1px solid var(--fg)}
 .head h1{font-family:var(--serif);font-weight:300;font-size:clamp(46px,9vw,110px);letter-spacing:.08em;line-height:1.1;margin-top:12px}
 .head p{color:var(--sub);margin-top:14px;font-size:14px;letter-spacing:.06em;max-width:560px}
+.shelf{display:flex;align-items:baseline;gap:6px 20px;padding:20px 0;border-bottom:1px solid var(--line);font-size:14px;color:#666}
+.shelf b{font-family:var(--serif);font-weight:500;font-size:20px;letter-spacing:.05em;color:var(--fg);white-space:nowrap}
+.shelf i{margin-left:auto;font-style:normal;color:var(--fg)}
+@media (max-width:760px){.shelf{display:grid;grid-template-columns:1fr auto}.shelf span{grid-row:2;grid-column:1/-1}}
 .bar{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;padding:22px 0 10px}
 .tags{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;font-size:13px;letter-spacing:.2em;flex:1}
 .tags::-webkit-scrollbar{display:none}
@@ -66,46 +70,44 @@
     <h1>閱覽室</h1>
     <p>教學現場的觀察、讀書方法，還有數學和物理裡我覺得很美的東西。</p>
   </header>
+  <a class="shelf" href="/notes/"><b>國中理化筆記</b><span>國二到國三，22 章重點整理、會考題型與練習題</span><i class="arrow"></i></a>
   <div class="bar"><div class="tags" id="tags"></div><input class="q" id="q" type="search" placeholder="搜尋文章" aria-label="搜尋文章"></div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid"><!--articles--><!--/articles--></div>
 </main>
 
 <footer class="site"><div class="wrap">
-  <div class="row"><a href="./">首頁</a><a href="/-/profile.html">師資簡介</a><a href="/-/FAQ.html">常見問題</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="privacy.html">隱私權說明</a></div>
+  <div class="row"><a href="./">首頁</a><a href="/notes/">理化筆記</a><a href="/-/profile.html">師資簡介</a><a href="/-/FAQ.html">常見問題</a><a href="https://line.me/ti/p/~@000gwomo" target="_blank" rel="noopener">官方 LINE</a><a href="mailto:suuuuuhaooooo@gmail.com">Email</a><a href="privacy.html">隱私權說明</a></div>
   © 2026 蘇昊數理 SUHAO MATH &amp; SCIENCE
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/config.js"></script>
-<script src="assets/analytics.js"></script>
+<script src="assets/config.js?v=1228"></script>
+<script src="assets/analytics.js?v=1228"></script>
 <script src="assets/logo.js"></script>
 <script src="assets/protect.js"></script>
 <script src="assets/menu.js"></script>
 <script>
 (async function () {
   const C = window.SUHAO, grid = document.getElementById('grid'), tagsEl = document.getElementById('tags'), q = document.getElementById('q');
+  const had = !!grid.querySelector('.card');      // 文章已經事先寫在網頁裡（tools/build.js）
   let all = [];
-  try { all = await C.listArticles(200); } catch (e) { grid.innerHTML = '<div class="empty">專欄暫時讀不到，晚點再來。</div>'; return; }
-  if (!all.length) { grid.innerHTML = '<div class="empty">第一篇專欄，正在寫。</div>'; return; }
+  try { all = await C.listArticles(200); } catch (e) { if (!had) grid.innerHTML = '<div class="empty">專欄暫時讀不到，晚點再來。</div>'; return; }
+  if (!all.length) { if (!had) grid.innerHTML = '<div class="empty">第一篇專欄，正在寫。</div>'; return; }
   const tags = ['全部', ...new Set(all.flatMap(a => a.tags || []))];
   let cur = new URLSearchParams(location.search).get('tag') || '全部';
   tagsEl.innerHTML = tags.map(t => `<button data-t="${C.esc(t)}">${C.esc(t)}</button>`).join('');
+  const mark = () => tagsEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === cur));
   function render() {
-    tagsEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === cur));
+    mark();
     const kw = q.value.trim().toLowerCase();
     const list = all.filter(a => (cur === '全部' || (a.tags || []).includes(cur)) &&
       (!kw || (a.title + ' ' + (a.excerpt || '')).toLowerCase().includes(kw)));
-    grid.innerHTML = list.length ? list.map((a, i) => {
-      const big = i === 0 && cur === '全部' && !kw;
-      return `<a class="card${big ? ' big' : ''}" href="${C.articleUrl(a.slug)}" style="animation-delay:${Math.min(i, 8) * .07}s">
-        <div class="cv" style="${a.cover_url ? `background-image:url('${C.esc(a.cover_url)}')` : ''}">${a.cover_url ? '' : `<b>${C.esc(a.title.charAt(0))}</b>`}</div>
-        <div><div class="meta"><span>${C.date(a.published_at)}</span><span>${C.esc((a.tags || []).join('・'))}</span></div>
-        <h2>${C.esc(a.title)}</h2>${a.excerpt ? `<p>${C.esc(a.excerpt)}</p>` : ''}</div></a>`;
-    }).join('') : '<div class="empty">找不到符合的文章。</div>';
+    grid.innerHTML = list.length ? list.map((a, i) => C.card(a, i, i === 0 && cur === '全部' && !kw)).join('') : '<div class="empty">找不到符合的文章。</div>';
   }
   tagsEl.onclick = e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.t; render(); } };
   q.oninput = render;
-  render();
+  // 網頁裡的列表跟資料庫一樣，就不用重排
+  if (had && cur === '全部' && C.sigList(all) === grid.dataset.sig) mark(); else render();
 })();
 </script>
 </body>
