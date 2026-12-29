@@ -4,6 +4,13 @@
  "channel_url": "https://www.youtube.com/channel/UCwnswewxsHvt-YNynTjG-Vw",
  "videos": [
   {
+   "id": "W5qTSM1pL0A",
+   "title": "蘇昊數理官方LINE｜庫口袋組卷系統教學",
+   "published": "2026-12-29T13:59:41+00:00",
+   "short": true,
+   "desc": ""
+  },
+  {
    "id": "_ONIG1nzjnA",
    "title": "〔B3Ch1-1〕基本測量➊｜測量、單位與估計｜國二理化",
    "published": "2026-12-19T22:58:26+00:00",
@@ -100,14 +107,7 @@
    "published": "2026-06-20T19:12:11+00:00",
    "short": false,
    "desc": "本節課程單元：5MA-1-3-3觀念三多位小數的加減_範例 蘇昊數理 - 國小五年級數學線上課程"
-  },
-  {
-   "id": "vZsyu3MnIdI",
-   "title": "5MA-1-3-2觀念三多位小數的加減_範例",
-   "published": "2026-06-20T19:12:11+00:00",
-   "short": false,
-   "desc": "本節課程單元：5MA-1-3-2觀念三多位小數的加減_範例 蘇昊數理 - 國小五年級數學線上課程"
   }
  ],
- "updated": "2026-12-19T23:58:38+00:00"
+ "updated": "2026-12-29T14:56:56+00:00"
 }
