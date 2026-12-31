@@ -2,7 +2,7 @@
    /column/ 底下的文章內容已經寫在網頁裡；打開後會跟資料庫比對一次，後台剛改過的話，直接換成最新內容。 */
 (function () {
   const C = window.SUHAO, R = window.SUHAO_READ = {};
-  const SHORT = '數學・理化家教。講義、模擬考和這個網站都是自己做的。';
+  const SHORT = '國立高雄師範大學電子所，數學・理化家教。講義、模擬考和這個網站都是自己做的。';
 
   R.shell = a => {
     const tags = (a.tags || []).map(t => `<a href="/articles.html?tag=${encodeURIComponent(t)}">${C.esc(t)}</a>`).join('');
