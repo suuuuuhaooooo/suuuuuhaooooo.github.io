@@ -73,7 +73,7 @@ function buildSitemap(meta) {
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` + [
     row('/', newest), row('/articles.html', newest), ...meta.map(m => row(`/column/${encodeURIComponent(m.slug)}.html`, m.modified)),
     ...(notes.length ? [row('/notes/', notesDate), ...notes.map(f => row('/notes/' + f, notesDate))] : []),
-    row('/courses.html'), row('/-/profile.html'), row('/-/schedule.html'), row('/-/FAQ.html'), row('/math-Illustration/'), row('/science-Illustration/'), row('/mock-exam/'), row('/privacy.html')
+    row('/class.html'), row('/courses.html'), row('/-/profile.html'), row('/-/schedule.html'), row('/-/FAQ.html'), row('/math-Illustration/'), row('/science-Illustration/'), row('/mock-exam/'), row('/privacy.html')
   ].join('\n') + '\n</urlset>\n');
 }
 
